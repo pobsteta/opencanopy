@@ -372,6 +372,47 @@ download_wms_tile <- function(bbox, layer, res_m = RES_IGN, dest_file,
   "FLT8S"
 }
 
+#' Relire une tuile WMS déjà téléchargée, si elle est encore valable
+#'
+#' Une tuile n'est gardée que si la couche notée à côté d'elle (fichier
+#' `.couche`) est celle demandée, si son emprise (à un demi-pixel près), sa
+#' résolution, ses 3 bandes et son type `INT1U` sont ceux attendus, et si tous
+#' ses pixels se lisent sans erreur ni avertissement.
+#'
+#' @param fichier Chemin de la tuile
+#' @param bbox c(xmin, ymin, xmax, ymax) attendue, en Lambert-93
+#' @param layer Couche WMS attendue
+#' @param res_m Résolution attendue en mètres
+#' @return SpatRaster, ou `NULL` si la tuile doit être téléchargée
+#' @keywords internal
+.lire_tuile_existante <- function(fichier, bbox, layer, res_m) {
+  marque <- paste0(fichier, ".couche")
+  if (!file.exists(fichier) || !file.exists(marque)) return(NULL)
+
+  # Un avertissement GDAL signale une lecture douteuse : on retélécharge
+  rejeter <- function(e) NULL
+  tryCatch({
+    if (!identical(readLines(marque), layer)) return(NULL)
+    r <- terra::rast(fichier)
+    ecart <- abs(as.vector(terra::ext(r)) - bbox[c(1, 3, 2, 4)])
+    if (terra::nlyr(r) != 3 ||
+        !all(terra::datatype(r) == "INT1U") ||
+        any(ecart > res_m / 2) ||
+        any(abs(terra::res(r) - res_m) > res_m * 1e-4)) {
+      return(NULL)
+    }
+
+    # L'en-tête ne suffit pas : lire tous les pixels, par paquets de lignes
+    terra::readStart(r)
+    on.exit(terra::readStop(r))
+    for (ligne in seq(1, terra::nrow(r), by = 512)) {
+      n <- min(512, terra::nrow(r) - ligne + 1)
+      terra::readValues(r, row = ligne, nrows = n)
+    }
+    r
+  }, warning = rejeter, error = rejeter)
+}
+
 #' Télécharger une ortho IGN complète pour une emprise (avec tuilage automatique)
 #'
 #' Découpe en sous-tuiles si l'emprise dépasse la limite WMS (4096 px)
@@ -383,10 +424,13 @@ download_wms_tile <- function(bbox, layer, res_m = RES_IGN, dest_file,
 #' @param prefix Préfixe pour les fichiers
 #' @param progress_callback Fonction appelée à chaque étape avec une liste
 #'   décrivant l'avancement ; `NULL` pour ne rien émettre
+#' @param reutiliser_tuiles Garder les tuiles déjà présentes dans `output_dir`
+#'   et encore valables (`TRUE`), ou tout retélécharger (`FALSE`)
 #' @return SpatRaster mosaïqué
 download_ign_tiled <- function(bbox, layer, res_m = RES_IGN,
                                 output_dir, prefix = "ortho",
-                                progress_callback = NULL) {
+                                progress_callback = NULL,
+                                reutiliser_tuiles = TRUE) {
   bbox <- .caler_emprise(bbox, res_m)
   xmin <- bbox[1]; ymin <- bbox[2]; xmax <- bbox[3]; ymax <- bbox[4]
 
@@ -429,7 +473,18 @@ download_ign_tiled <- function(bbox, layer, res_m = RES_IGN,
       }
 
       n_attempted <- n_attempted + 1
-      r <- download_wms_tile(tile_bbox, layer, res_m, tile_file)
+      r <- if (reutiliser_tuiles) {
+        .lire_tuile_existante(tile_file, tile_bbox, layer, res_m)
+      }
+      if (!is.null(r)) {
+        message(sprintf("    tuile %d d\u00e9j\u00e0 pr\u00e9sente, gard\u00e9e", idx))
+      } else {
+        # La couche n'est not\u00e9e qu'apr\u00e8s un t\u00e9l\u00e9chargement r\u00e9ussi
+        marque <- paste0(tile_file, ".couche")
+        unlink(marque)
+        r <- download_wms_tile(tile_bbox, layer, res_m, tile_file)
+        if (!is.null(r)) writeLines(layer, marque)
+      }
       if (!is.null(r)) {
         tile_rasters[[idx]] <- r
       }
@@ -450,7 +505,8 @@ download_ign_tiled <- function(bbox, layer, res_m = RES_IGN,
   if (n_failed > 0) {
     warning(sprintf("%d/%d tuile(s) WMS en \u00e9chec : la mosa\u00efque sera incompl\u00e8te. ",
                     n_failed, n_attempted),
-            "Relancez le pipeline pour retenter ces zones.")
+            "Pour retenter ces zones, supprimez ortho_rvb.tif et ",
+            "ortho_irc.tif (s'ils existent) puis relancez le pipeline.")
   }
 
   # Mosaïquer si plusieurs tuiles. Qualifier terra::merge et stripper
@@ -479,11 +535,14 @@ download_ign_tiled <- function(bbox, layer, res_m = RES_IGN,
 #' @param millesime_irc Millésime IRC (NULL = plus récent)
 #' @param progress_callback Fonction appelée à chaque étape avec une liste
 #'   décrivant l'avancement ; `NULL` pour ne rien émettre
+#' @param reutiliser_tuiles `FALSE` force le retéléchargement : ni les tuiles
+#'   ni `ortho_rvb.tif` / `ortho_irc.tif` déjà présents ne sont réutilisés
 #' @return Liste avec rvb, irc (SpatRaster) et millésimes utilisés
 download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
                                     millesime_ortho = MILLESIME_ORTHO,
                                     millesime_irc = MILLESIME_IRC,
-                                    progress_callback = NULL) {
+                                    progress_callback = NULL,
+                                    reutiliser_tuiles = TRUE) {
   dir_create(output_dir)
 
   # Résoudre les couches WMS selon le millésime
@@ -496,7 +555,7 @@ download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
   rvb_path <- file.path(output_dir, "ortho_rvb.tif")
   irc_path <- file.path(output_dir, "ortho_irc.tif")
 
-  if (file.exists(rvb_path) && file.exists(irc_path)) {
+  if (reutiliser_tuiles && file.exists(rvb_path) && file.exists(irc_path)) {
     message("\n=== Ortho IGN d\u00e9j\u00e0 pr\u00e9sentes (cache) ===")
     message(sprintf("  RVB: %s", rvb_path))
     message(sprintf("  IRC: %s", irc_path))
@@ -534,7 +593,8 @@ download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
   rvb <- tryCatch(
     download_ign_tiled(bbox, layer = layer_ortho, res_m = res_m,
                        output_dir = output_dir, prefix = "rvb",
-                       progress_callback = progress_callback),
+                       progress_callback = progress_callback,
+                       reutiliser_tuiles = reutiliser_tuiles),
     error = function(e) {
       if (!is.null(millesime_ortho)) {
         message(sprintf("  Couche %s indisponible, fallback sur %s",
@@ -543,7 +603,8 @@ download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
         label_ortho <<- "plus r\u00e9cent (fallback)"
         download_ign_tiled(bbox, layer = IGN_LAYER_ORTHO, res_m = res_m,
                            output_dir = output_dir, prefix = "rvb",
-                           progress_callback = progress_callback)
+                           progress_callback = progress_callback,
+                       reutiliser_tuiles = reutiliser_tuiles)
       } else stop(e)
     }
   )
@@ -554,7 +615,8 @@ download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
   irc <- tryCatch(
     download_ign_tiled(bbox, layer = layer_irc, res_m = res_m,
                        output_dir = output_dir, prefix = "irc",
-                       progress_callback = progress_callback),
+                       progress_callback = progress_callback,
+                       reutiliser_tuiles = reutiliser_tuiles),
     error = function(e) {
       if (!is.null(millesime_irc)) {
         message(sprintf("  Couche %s indisponible, fallback sur %s",
@@ -563,7 +625,8 @@ download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
         label_irc <<- "plus r\u00e9cent (fallback)"
         download_ign_tiled(bbox, layer = IGN_LAYER_IRC, res_m = res_m,
                            output_dir = output_dir, prefix = "irc",
-                           progress_callback = progress_callback)
+                           progress_callback = progress_callback,
+                       reutiliser_tuiles = reutiliser_tuiles)
       } else stop(e)
     }
   )
@@ -2178,6 +2241,8 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 #' @param ndwi_threshold Seuil NDWI au-dessous duquel une cellule n'est pas de l'eau
 #' @param progress_callback Fonction appelée à chaque étape avec une liste
 #'   décrivant l'avancement ; `NULL` pour ne rien émettre
+#' @param reutiliser_tuiles Par défaut (`TRUE`), une relance garde les ortho et
+#'   les tuiles WMS déjà présentes dans `output_dir` ; `FALSE` retélécharge tout
 #' @return Liste avec tous les résultats
 pipeline_aoi_to_chm <- function(aoi_path,
                                   output_dir = file.path(getwd(), "outputs"),
@@ -2189,7 +2254,8 @@ pipeline_aoi_to_chm <- function(aoi_path,
                                   millesime_irc = MILLESIME_IRC,
                                   ndvi_threshold = 0.25,
                                   ndwi_threshold = 0.20,
-                                  progress_callback = NULL) {
+                                  progress_callback = NULL,
+                                  reutiliser_tuiles = TRUE) {
   dir_create(output_dir)
   t0 <- Sys.time()
 
@@ -2227,7 +2293,8 @@ pipeline_aoi_to_chm <- function(aoi_path,
   ortho <- download_ortho_for_aoi(aoi, output_dir = output_dir, res_m = res_m,
                                    millesime_ortho = millesime_ortho,
                                    millesime_irc = millesime_irc,
-                                   progress_callback = progress_callback)
+                                   progress_callback = progress_callback,
+                                   reutiliser_tuiles = reutiliser_tuiles)
 
   # --- Étape 3 : Configurer Python ---
   message("\n>>> \u00c9TAPE 3/5 : Configuration Python + t\u00e9l\u00e9chargement mod\u00e8le")

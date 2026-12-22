@@ -15,7 +15,8 @@ pipeline_aoi_to_chm(
   millesime_irc = MILLESIME_IRC,
   ndvi_threshold = 0.25,
   ndwi_threshold = 0.2,
-  progress_callback = NULL
+  progress_callback = NULL,
+  reutiliser_tuiles = TRUE
 )
 }
 \arguments{
@@ -43,6 +44,9 @@ le module embarqué timmnet_standalone est utilisé par défaut)}
 
 \item{progress_callback}{Fonction appelée à chaque étape avec une liste
 décrivant l'avancement ; \code{NULL} pour ne rien émettre}
+
+\item{reutiliser_tuiles}{Par défaut (\code{TRUE}), une relance garde les ortho et
+les tuiles WMS déjà présentes dans \code{output_dir} ; \code{FALSE} retélécharge tout}
 }
 \value{
 Liste avec tous les résultats

@@ -12,8 +12,22 @@
   rééchantillonnage. Elle peut s'élargir de moins d'un pixel avant le découpage
   à l'AOI.
 
+### Nouveautés
+
+* **Une relance ne retélécharge plus les tuiles WMS déjà présentes** — une
+  tuile est gardée si sa couche, son emprise, sa résolution, ses bandes et son
+  type sont ceux attendus et si tous ses pixels se lisent ; sinon elle est
+  retéléchargée. La couche est notée dans un fichier `<tuile>.tif.couche`, pour
+  ne pas resservir un autre millésime.
+* `reutiliser_tuiles = FALSE` dans `pipeline_aoi_to_chm()` retélécharge tout,
+  sans réutiliser non plus `ortho_rvb.tif` / `ortho_irc.tif`.
+* **Les tuiles téléchargées avec une version antérieure sont retéléchargées**
+  une fois : leur emprise n'était pas calée sur la grille et leur couche n'est
+  pas notée.
+
 ### Tests
 
+* Réutilisation des tuiles testée sans réseau.
 * Mosaïque et découpage testés sur des tuiles synthétiques, sans réseau ni
   modèle.
 
