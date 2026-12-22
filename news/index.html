@@ -40,6 +40,8 @@
 <strong>La mosaïque des ortho IGN échouait sur les grandes emprises</strong> (<code>[merge] cannot write values</code>) — <code>terra</code> écrivait la mosaïque en <code>FLT4S</code>, soit plus de 4 Go pour 520 ha. La mosaïque, le découpage à l’AOI, <code>ortho_rvb.tif</code> et <code>ortho_irc.tif</code> gardent désormais le type des tuiles (<code>INT1U</code>), quatre fois plus compact.</li>
 <li>
 <strong>Les tuiles WMS du bord est n’étaient pas exactement à 0,20 m</strong> — l’emprise demandée est calée sur la grille des pixels, ce qui supprime leur rééchantillonnage. Elle peut s’élargir de moins d’un pixel avant le découpage à l’AOI.</li>
+<li>
+<strong>Le téléchargement des poids échouait quand l’API Hugging Face ne répondait pas</strong> — les noms de secours, <code>pvtv2_best.ckpt</code> et <code>unet_best.ckpt</code>, n’existent pas dans le dépôt <code>AI4Forest/Open-Canopy</code>. Ce sont désormais <code>pvtv2.ckpt</code> et <code>unet.ckpt</code>.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="nouveautés-1-0-4">Nouveautés<a class="anchor" aria-label="anchor" href="#nouveaut%C3%A9s-1-0-4"></a></h4>
