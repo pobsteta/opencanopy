@@ -150,8 +150,8 @@ download_pretrained_model <- function(model_name = "pvtv2") {
   repo_id <- "AI4Forest/Open-Canopy"
 
   model_files <- list(
-    unet = "pretrained_models/unet_best.ckpt",
-    pvtv2 = "pretrained_models/pvtv2_best.ckpt"
+    unet = "pretrained_models/unet.ckpt",
+    pvtv2 = "pretrained_models/pvtv2.ckpt"
   )
 
   if (!model_name %in% names(model_files)) {
