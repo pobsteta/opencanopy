@@ -1,3 +1,18 @@
+# opencanopy (développement)
+
+### Nouveautés
+
+* **Alerte quand l'image est trop claire pour le modèle** — les modèles
+  Open-Canopy ont appris sur SPOT 6-7, où les forêts sont deux à quatre fois
+  plus sombres dans le visible que sur l'ortho IGN. Sur la forêt de Chaux, le
+  même modèle se trompe de 2,0 m avec l'image SPOT 2022 et de 16,2 m avec
+  l'ortho IGN.
+* **`couleurs = "spot"` dans `pipeline_aoi_to_chm()`** (défaut : `"brutes"`,
+  résultat inchangé) — rapproche l'ortho des couleurs SPOT. À
+  Marsannay-la-Côte, les sauts entre tuiles disparaissent et la corrélation avec
+  le LiDAR HD passe de 0,41 à 0,71, mais les hauteurs sont surestimées de 7,4 m
+  (3,3 m sans correction) : à recaler sur du LiDAR avant usage.
+
 # opencanopy 1.0.4
 
 ### Bug Fixes

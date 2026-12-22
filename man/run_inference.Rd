@@ -12,7 +12,8 @@ run_inference(
   tile_size = 1000,
   overlap = 200,
   open_canopy_src = NULL,
-  progress_callback = NULL
+  progress_callback = NULL,
+  couleurs = c("brutes", "spot")
 )
 }
 \arguments{
@@ -27,6 +28,12 @@ run_inference(
 \item{tile_size}{Taille des tuiles en mètres}
 
 \item{overlap}{Chevauchement entre tuiles en mètres (fondu au recollement)}
+
+\item{open_canopy_src}{Chemin vers le code source Open-Canopy (pour PVTv2)}
+
+\item{progress_callback}{Fonction appelée à chaque étape ; \code{NULL} pour rien}
+
+\item{couleurs}{\code{"brutes"} ou \code{"spot"}, voir \code{\link[=pipeline_aoi_to_chm]{pipeline_aoi_to_chm()}}}
 }
 \value{
 SpatRaster CHM prédit

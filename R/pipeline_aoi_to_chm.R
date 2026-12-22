@@ -2112,6 +2112,94 @@ combine_rvb_irc <- function(rvb, irc) {
   return(rgbn)
 }
 
+#' Couleurs de référence des forêts sur les images SPOT d'Open-Canopy
+#'
+#' Moyenne et écart-type (valeurs 0-255) des pixels de plus de 8 m de hauteur
+#' sur une image du jeu d'entraînement : forêt de Chaux (Jura), 25 km²,
+#' `compressed_pansharpened_20230602369375.tif` (juin 2023), hauteur lue sur le
+#' LiDAR HD du même jeu. Ordre des bandes : Rouge, Vert, Bleu, PIR.
+#' @noRd
+.COULEURS_FORET_SPOT <- list(
+  moyenne    = c(16.62, 29.09, 29.81, 105.14),
+  ecart_type = c(3.63, 4.01, 3.62, 12.73)
+)
+
+#' Statistiques de couleur de la végétation d'une image 4 bandes
+#'
+#' @param r SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR), déjà à ~1.5 m
+#' @param seuil_ndvi NDVI au-dessus duquel un pixel compte comme végétation
+#' @return Liste `moyenne`, `ecart_type` (4 valeurs) et `part` (part des pixels
+#'   valides en végétation) ; `NULL` s'il y a moins de 1000 pixels de végétation
+#' @keywords internal
+.couleurs_vegetation <- function(r, seuil_ndvi = 0.15) {
+  ndvi <- (r[[4]] - r[[1]]) / (r[[4]] + r[[1]] + 1e-6)
+  vegetation <- ndvi > seuil_ndvi
+  n_veg <- as.numeric(global(vegetation, "sum", na.rm = TRUE)[1, 1])
+  n_valides <- as.numeric(global(!is.na(ndvi), "sum", na.rm = TRUE)[1, 1])
+  if (is.na(n_veg) || n_veg < 1000) return(NULL)
+
+  pixels <- mask(r, vegetation, maskvalues = c(0, NA))
+  list(moyenne    = as.numeric(global(pixels, "mean", na.rm = TRUE)[, 1]),
+       ecart_type = as.numeric(global(pixels, "sd", na.rm = TRUE)[, 1]),
+       part       = n_veg / n_valides)
+}
+
+#' Alerter quand les couleurs s'éloignent de celles des images SPOT
+#'
+#' Les modèles Open-Canopy lisent les valeurs brutes des pixels. Sur l'ortho
+#' IGN, les forêts sont deux à quatre fois plus claires dans le visible que sur
+#' SPOT : les hauteurs prédites sautent alors d'une tuile à l'autre.
+#'
+#' @param couleurs Résultat de [.couleurs_vegetation()]
+#' @param rapport_max Rapport de clarté (rouge, vert, bleu) toléré
+#' @return `TRUE` si l'alerte a été émise, `FALSE` sinon (invisible)
+#' @keywords internal
+.alerter_couleurs <- function(couleurs, rapport_max = 1.5) {
+  if (is.null(couleurs)) return(invisible(FALSE))
+  rapport <- mean(couleurs$moyenne[1:3] / .COULEURS_FORET_SPOT$moyenne[1:3])
+  if (!is.finite(rapport) || rapport <= rapport_max) return(invisible(FALSE))
+  warning(sprintf(paste0(
+    "La v\u00e9g\u00e9tation est %.1f fois plus claire que sur les images SPOT de ",
+    "l'apprentissage : les hauteurs pr\u00e9dites ne sont pas fiables en ",
+    "valeur absolue. Comparez-les \u00e0 un MNH LiDAR avant usage."), rapport),
+    call. = FALSE)
+  invisible(TRUE)
+}
+
+#' Rapprocher les couleurs de l'ortho IGN de celles des images SPOT
+#'
+#' Chaque bande est décalée et mise à l'échelle pour que la végétation de la
+#' zone (NDVI > `seuil_ndvi`) ait la moyenne et l'écart-type des forêts sur
+#' SPOT. La même transformation vaut pour toute la zone : elle ne crée pas de
+#' limite entre tuiles.
+#'
+#' **Ce que la correction ne fait pas** : elle améliore la structure de la carte
+#' (coutures, contrastes entre peuplements), pas la hauteur absolue. À
+#' Marsannay-la-Côte (forêt basse), la corrélation avec le LiDAR HD passe de 0,41
+#' à 0,71 mais le biais passe de +3,3 à +7,4 m. Un recalage sur LiDAR reste
+#' nécessaire.
+#'
+#' @param r SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR), déjà à ~1.5 m
+#' @param couleurs Résultat de [.couleurs_vegetation()], calculé si `NULL`
+#' @return SpatRaster corrigé, borné à 0-255 ; `r` inchangé, avec un
+#'   avertissement, si la végétation est insuffisante
+#' @keywords internal
+.corriger_couleurs_spot <- function(r, couleurs = .couleurs_vegetation(r)) {
+  if (is.null(couleurs) || any(!is.finite(couleurs$ecart_type)) ||
+      any(couleurs$ecart_type <= 0)) {
+    warning("Correction des couleurs impossible : pas assez de ",
+            "v\u00e9g\u00e9tation dans la zone. Couleurs brutes conserv\u00e9es.",
+            call. = FALSE)
+    return(r)
+  }
+  gain <- .COULEURS_FORET_SPOT$ecart_type / couleurs$ecart_type
+  noms <- names(r)
+  corrige <- clamp((r - couleurs$moyenne) * gain + .COULEURS_FORET_SPOT$moyenne,
+                   lower = 0, upper = 255, values = TRUE)
+  names(corrige) <- noms
+  corrige
+}
+
 #' Pipeline d'inférence complet sur un raster
 #'
 #' @param rvb SpatRaster ortho RVB (0.20m, 3 bandes)
@@ -2120,12 +2208,17 @@ combine_rvb_irc <- function(rvb, irc) {
 #' @param model_name "unet" ou "pvtv2"
 #' @param tile_size Taille des tuiles en mètres
 #' @param overlap Chevauchement entre tuiles en mètres (fondu au recollement)
+#' @param open_canopy_src Chemin vers le code source Open-Canopy (pour PVTv2)
+#' @param progress_callback Fonction appelée à chaque étape ; `NULL` pour rien
+#' @param couleurs `"brutes"` ou `"spot"`, voir [pipeline_aoi_to_chm()]
 #' @return SpatRaster CHM prédit
 #' @keywords internal
 run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
                            tile_size = 1000, overlap = 200,
                            open_canopy_src = NULL,
-                           progress_callback = NULL) {
+                           progress_callback = NULL,
+                           couleurs = c("brutes", "spot")) {
+  couleurs <- match.arg(couleurs)
   message("\n=== Inf\u00e9rence Open-Canopy ===")
 
   # 1. Combiner RVB + PIR en 4 bandes
@@ -2133,6 +2226,14 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 
   # 2. Rééchantillonner de 0.20m → 1.5m
   r_1_5m <- resample_to_spot(rgbn)
+
+  # 2 bis. Couleurs : les modèles ont appris sur SPOT, bien plus sombre
+  stats_couleurs <- .couleurs_vegetation(r_1_5m)
+  .alerter_couleurs(stats_couleurs)
+  if (couleurs == "spot") {
+    message("Correction des couleurs vers SPOT")
+    r_1_5m <- .corriger_couleurs_spot(r_1_5m, stats_couleurs)
+  }
 
   # 3. Découper en tuiles
   tiles <- make_inference_tiles(r_1_5m, tile_size = tile_size,
@@ -2243,6 +2344,9 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 #'   décrivant l'avancement ; `NULL` pour ne rien émettre
 #' @param reutiliser_tuiles Par défaut (`TRUE`), une relance garde les ortho et
 #'   les tuiles WMS déjà présentes dans `output_dir` ; `FALSE` retélécharge tout
+#' @param couleurs `"brutes"` (défaut) donne l'ortho telle quelle au modèle ;
+#'   `"spot"` rapproche ses couleurs de celles des images SPOT, ce qui supprime
+#'   les sauts entre tuiles mais surestime les hauteurs (à recaler sur LiDAR)
 #' @return Liste avec tous les résultats
 pipeline_aoi_to_chm <- function(aoi_path,
                                   output_dir = file.path(getwd(), "outputs"),
@@ -2255,7 +2359,9 @@ pipeline_aoi_to_chm <- function(aoi_path,
                                   ndvi_threshold = 0.25,
                                   ndwi_threshold = 0.20,
                                   progress_callback = NULL,
-                                  reutiliser_tuiles = TRUE) {
+                                  reutiliser_tuiles = TRUE,
+                                  couleurs = c("brutes", "spot")) {
+  couleurs <- match.arg(couleurs)
   dir_create(output_dir)
   t0 <- Sys.time()
 
@@ -2341,7 +2447,8 @@ pipeline_aoi_to_chm <- function(aoi_path,
   # Combiner RVB + IRC (PIR) en 4 bandes, puis inférence
   chm <- run_inference(ortho$rvb, ortho$irc, model_path, model_name,
                         open_canopy_src = open_canopy_src,
-                        progress_callback = progress_callback)
+                        progress_callback = progress_callback,
+                        couleurs = couleurs)
   # L'aller-retour par rasterio recopie le CRS de l'entrée : le rattacher ici
   # couvre d'un coup chm_predicted_1_5m / _0_2m et chm_vegetation_0_2m.
   chm <- ancrer_crs_l93(chm)
