@@ -2,6 +2,10 @@
 
 ### Nouveautés
 
+* **`predict_chm_from_spot()`** — prédit la hauteur depuis une image SPOT 6-7
+  (panchromatique et couleur 4 bandes, licence ouverte, DINAMIS), celle sur
+  laquelle les modèles ont appris. À Marsannay-la-Côte, face au LiDAR HD,
+  l'erreur moyenne à 10 m est de 1,8 m, contre 6,2 m avec l'ortho IGN.
 * **Alerte quand l'image est trop claire pour le modèle** — les modèles
   Open-Canopy ont appris sur SPOT 6-7, où les forêts sont deux à quatre fois
   plus sombres dans le visible que sur l'ortho IGN. Sur la forêt de Chaux, le

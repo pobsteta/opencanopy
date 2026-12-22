@@ -2235,6 +2235,21 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
     r_1_5m <- .corriger_couleurs_spot(r_1_5m, stats_couleurs)
   }
 
+  .predire_raster(r_1_5m, model_path, model_name, tile_size, overlap,
+                  open_canopy_src, progress_callback)
+}
+
+#' Prédire la hauteur sur un raster déjà prêt pour le modèle
+#'
+#' Partie commune à l'ortho IGN et aux images SPOT : tuilage, inférence, fondu.
+#'
+#' @param r_1_5m SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR) à ~1.5 m
+#' @inheritParams run_inference
+#' @return SpatRaster CHM prédit
+#' @keywords internal
+.predire_raster <- function(r_1_5m, model_path, model_name = "pvtv2",
+                            tile_size = 1000, overlap = 200,
+                            open_canopy_src = NULL, progress_callback = NULL) {
   # 3. Découper en tuiles
   tiles <- make_inference_tiles(r_1_5m, tile_size = tile_size,
                                  overlap = overlap)
@@ -2325,6 +2340,155 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 # ==============================================================================
 # 5. Pipeline principal
 # ==============================================================================
+
+#' Trouver, ou télécharger, le code source Open-Canopy (utile à PVTv2)
+#'
+#' @param open_canopy_src Chemin donné par l'utilisateur, rendu tel quel
+#' @param model_name "unet" ou "pvtv2"
+#' @return Chemin du code source, ou `NULL` si le modèle n'en a pas besoin
+#' @keywords internal
+.trouver_open_canopy_src <- function(open_canopy_src = NULL, model_name = "pvtv2") {
+  if (is.null(open_canopy_src) && model_name == "pvtv2") {
+    # 1. Chercher dans les emplacements courants
+    candidates <- c(
+      file.path(getwd(), "Open-Canopy"),
+      file.path(dirname(getwd()), "Open-Canopy"),
+      file.path(Sys.getenv("USERPROFILE"), "dev", "Open-Canopy"),
+      file.path(Sys.getenv("HOME"), "dev", "Open-Canopy"),
+      file.path(tools::R_user_dir("opencanopy", "cache"), "Open-Canopy")
+    )
+    for (cand in candidates) {
+      if (dir.exists(file.path(cand, "src", "models"))) {
+        open_canopy_src <- cand
+        message("Open-Canopy source d\u00e9tect\u00e9: ", open_canopy_src)
+        break
+      }
+    }
+    # 2. Sinon, télécharger automatiquement
+    if (is.null(open_canopy_src)) {
+      message("Open-Canopy source non trouv\u00e9 localement, t\u00e9l\u00e9chargement...")
+      open_canopy_src <- download_open_canopy_src()
+    }
+  }
+  open_canopy_src
+}
+
+#' Préparer une image SPOT 6-7 pour les modèles Open-Canopy
+#'
+#' Reproduit la préparation des auteurs du modèle : fusion de la couleur (6 m)
+#' et du panchromatique (1.5 m) par la méthode de Brovey à poids égaux, puis
+#' passage en 8 bits (valeurs bornées à `valeur_max`, ramenées à 0-255).
+#'
+#' @param pan SpatRaster ou chemin, image panchromatique (1 bande, valeurs brutes)
+#' @param xs SpatRaster ou chemin, image couleur : Rouge, Vert, Bleu, PIR,
+#'   valeurs brutes, sans retouche
+#' @param emprise Emprise à garder (`SpatExtent` ou objet accepté par
+#'   `terra::ext()`), dans le CRS des images ; `NULL` pour l'image entière
+#' @param valeur_max Valeur brute ramenée à 255 (2000 chez les auteurs)
+#' @return SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR), valeurs entières 0-255
+#' @keywords internal
+.preparer_spot <- function(pan, xs, emprise = NULL, valeur_max = 2000) {
+  if (is.character(pan)) pan <- rast(pan)
+  if (is.character(xs)) xs <- rast(xs)
+  if (nlyr(pan) != 1) stop("L'image panchromatique doit avoir 1 bande, pas ", nlyr(pan))
+  if (nlyr(xs) != 4) {
+    stop("L'image couleur doit avoir 4 bandes (Rouge, Vert, Bleu, PIR), pas ", nlyr(xs))
+  }
+  if (!same.crs(pan, xs)) stop("Les deux images SPOT n'ont pas le m\u00eame CRS")
+
+  commune <- terra::intersect(ext(pan), ext(xs))
+  if (is.null(commune)) stop("Les deux images SPOT ne se recouvrent pas")
+  if (!is.null(emprise)) {
+    commune <- terra::intersect(commune, ext(emprise))
+    if (is.null(commune)) stop("La zone demand\u00e9e est hors des images SPOT")
+  }
+  pan <- crop(pan, commune)
+  if (max(global(pan, "max", na.rm = TRUE)[1, 1], 0, na.rm = TRUE) <= 255) {
+    warning("L'image SPOT semble d\u00e9j\u00e0 en 8 bits : il faut les valeurs brutes, ",
+            "sinon les hauteurs seront fausses.", call. = FALSE)
+  }
+
+  # 0 = hors image dans les produits SPOT
+  xs <- resample(subst(crop(xs, extend(ext(pan), 60)), 0, NA), pan, method = "cubic")
+  rapport <- subst(pan, 0, NA) / mean(xs)
+  r <- floor(clamp(round(xs * rapport), 0, valeur_max) / valeur_max * 255)
+  names(r) <- c("Rouge", "Vert", "Bleu", "PIR")
+  r
+}
+
+#' Prédire la hauteur de canopée depuis une image SPOT 6-7
+#'
+#' Voie à préférer à [pipeline_aoi_to_chm()] : les modèles Open-Canopy ont été
+#' appris sur SPOT 6-7. À Marsannay-la-Côte, face au LiDAR HD de janvier 2025,
+#' l'erreur moyenne à 10 m est de 1,8 m avec l'image SPOT d'août 2024, contre
+#' 6,2 m avec l'ortho IGN. Une seule commune a été testée.
+#'
+#' Les images (panchromatique et couleur 4 bandes) sont en licence ouverte chez
+#' DINAMIS. Prendre une image d'été et **ne modifier ni les couleurs ni le
+#' nombre de bits**.
+#'
+#' La carte ne permet pas de découper les houppiers, et les peuplements de plus
+#' de 20 m restent sous-estimés.
+#'
+#' @param pan Chemin de l'image panchromatique (1.5 m)
+#' @param xs Chemin de l'image couleur (6 m ; Rouge, Vert, Bleu, PIR)
+#' @param aoi_path Zone d'étude (GeoPackage) ; `NULL` pour l'image entière,
+#'   déconseillé sur une scène complète (60 km de côté)
+#' @param output_dir Répertoire de sortie
+#' @param model_name "unet" ou "pvtv2"
+#' @param model_path Chemin d'un modèle local ; `NULL` pour le télécharger
+#' @param open_canopy_src Chemin vers le code source Open-Canopy (facultatif)
+#' @param valeur_max Valeur brute ramenée à 255 (2000 chez les auteurs)
+#' @param progress_callback Fonction appelée à chaque étape ; `NULL` pour rien
+#' @return SpatRaster de hauteur (m) à 1.5 m, aussi écrit dans
+#'   `chm_spot_1_5m.tif`
+#' @examples
+#' \dontrun{
+#' predict_chm_from_spot("spot_20240824_pan.tif", "spot_20240824_xs.tif",
+#'                       aoi_path = "foret.gpkg")
+#' }
+predict_chm_from_spot <- function(pan, xs, aoi_path = NULL,
+                                  output_dir = file.path(getwd(), "outputs"),
+                                  model_name = "pvtv2",
+                                  model_path = NULL,
+                                  open_canopy_src = NULL,
+                                  valeur_max = 2000,
+                                  progress_callback = NULL) {
+  manquants <- c(pan, xs, aoi_path)
+  manquants <- manquants[!file.exists(manquants)]
+  if (length(manquants) > 0) {
+    stop("Fichier introuvable : ", paste(manquants, collapse = ", "))
+  }
+  if (!is.null(model_path) && !file.exists(model_path)) {
+    stop("Fichier mod\u00e8le introuvable: ", model_path)
+  }
+  dir_create(output_dir)
+  configurer_memoire_terra()
+
+  aoi <- NULL
+  emprise <- NULL
+  if (!is.null(aoi_path)) {
+    aoi <- vect(st_transform(st_union(load_aoi(aoi_path)), st_crs(crs(rast(pan)))))
+    emprise <- extend(ext(aoi), 200)   # du contexte autour de la zone
+  }
+  message("Pr\u00e9paration de l'image SPOT (fusion, 8 bits)")
+  image <- .preparer_spot(pan, xs, emprise, valeur_max)
+  .alerter_couleurs(.couleurs_vegetation(image))
+
+  setup_python()
+  if (is.null(model_path)) model_path <- download_model(model_name)
+  open_canopy_src <- .trouver_open_canopy_src(open_canopy_src, model_name)
+  chm <- .predire_raster(image, model_path, model_name,
+                         open_canopy_src = open_canopy_src,
+                         progress_callback = progress_callback)
+  crs(chm) <- crs(image)
+  if (!is.null(aoi)) chm <- crop(chm, aoi)
+
+  chemin <- file.path(output_dir, "chm_spot_1_5m.tif")
+  chm <- writeRaster(chm, chemin, overwrite = TRUE, gdal = c("COMPRESS=LZW"))
+  message("CHM SPOT 1.5m: ", chemin)
+  chm
+}
 
 #' Pipeline complet : AOI → Ortho IGN → CHM prédit
 #'
@@ -2420,29 +2584,7 @@ pipeline_aoi_to_chm <- function(aoi_path,
   message("\n>>> \u00c9TAPE 4/5 : Inf\u00e9rence du mod\u00e8le ", model_name)
   emit_phase("inference", model = model_name)
 
-  # Auto-détecter ou télécharger le code source Open-Canopy (pour PVTv2)
-  if (is.null(open_canopy_src) && model_name == "pvtv2") {
-    # 1. Chercher dans les emplacements courants
-    candidates <- c(
-      file.path(getwd(), "Open-Canopy"),
-      file.path(dirname(getwd()), "Open-Canopy"),
-      file.path(Sys.getenv("USERPROFILE"), "dev", "Open-Canopy"),
-      file.path(Sys.getenv("HOME"), "dev", "Open-Canopy"),
-      file.path(tools::R_user_dir("opencanopy", "cache"), "Open-Canopy")
-    )
-    for (cand in candidates) {
-      if (dir.exists(file.path(cand, "src", "models"))) {
-        open_canopy_src <- cand
-        message("Open-Canopy source d\u00e9tect\u00e9: ", open_canopy_src)
-        break
-      }
-    }
-    # 2. Sinon, télécharger automatiquement
-    if (is.null(open_canopy_src)) {
-      message("Open-Canopy source non trouv\u00e9 localement, t\u00e9l\u00e9chargement...")
-      open_canopy_src <- download_open_canopy_src()
-    }
-  }
+  open_canopy_src <- .trouver_open_canopy_src(open_canopy_src, model_name)
 
   # Combiner RVB + IRC (PIR) en 4 bandes, puis inférence
   chm <- run_inference(ortho$rvb, ortho$irc, model_path, model_name,
