@@ -89,3 +89,7 @@ These are stated at the top of `R/pipeline_aoi_to_chm.R` and the recent commit h
 - `man/` is checked in and pkgdown needs it: every exported function must have a roxygen block *and* an entry in the `reference:` section of `_pkgdown.yml`; every internal function with a roxygen block must carry `@keywords internal`, or `pkgdown::check_pkgdown()` fails on "topics missing from index". Run that check before pushing doc changes.
 - HF auth: `Sys.setenv(HF_TOKEN = "hf_...")` is read by both the `hfhub` R path and the Python fallback.
 - Recent work has focused on (a) switching HF downloads to the R-native `hfhub` path (commit `343847c`), (b) Windows symlink warnings in `.resolve_hf_path()` (`fc6427d`), and (c) downsampling before RStudio preview (`d4634b1`) — keep these fixes in mind when touching the download / display code.
+
+## Méthode
+
+Ce dépôt suit la méthode de l'Impératrice (plugin `imperatrice`), pilotée par l'orchestrateur de nemetonplateforme. Missions dans `pilotage/missions/`, avancement dans `pilotage/kanban.md`, mémoire dans `pilotage/journal.md` (ajout seul). Commande de tests : `.claude/test-command`.

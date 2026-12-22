@@ -10,7 +10,8 @@ download_ign_tiled(
   res_m = RES_IGN,
   output_dir,
   prefix = "ortho",
-  progress_callback = NULL
+  progress_callback = NULL,
+  reutiliser_tuiles = TRUE
 )
 }
 \arguments{
@@ -26,6 +27,9 @@ download_ign_tiled(
 
 \item{progress_callback}{Fonction appelée à chaque étape avec une liste
 décrivant l'avancement ; \code{NULL} pour ne rien émettre}
+
+\item{reutiliser_tuiles}{Garder les tuiles déjà présentes dans \code{output_dir}
+et encore valables (\code{TRUE}), ou tout retélécharger (\code{FALSE})}
 }
 \value{
 SpatRaster mosaïqué
