@@ -33,3 +33,7 @@ Thumbs.db
 
 # pkgdown (genere localement)
 docs/
+
+# Claude Code (configuration locale)
+.claude/settings.local.json
+.claude/worktrees/

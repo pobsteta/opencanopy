@@ -1,3 +1,22 @@
+# opencanopy 1.0.4
+
+### Bug Fixes
+
+* **La mosaïque des ortho IGN échouait sur les grandes emprises**
+  (`[merge] cannot write values`) — `terra` écrivait la mosaïque en `FLT4S`,
+  soit plus de 4 Go pour 520 ha. La mosaïque, le découpage à l'AOI,
+  `ortho_rvb.tif` et `ortho_irc.tif` gardent désormais le type des tuiles
+  (`INT1U`), quatre fois plus compact.
+* **Les tuiles WMS du bord est n'étaient pas exactement à 0,20 m** — l'emprise
+  demandée est calée sur la grille des pixels, ce qui supprime leur
+  rééchantillonnage. Elle peut s'élargir de moins d'un pixel avant le découpage
+  à l'AOI.
+
+### Tests
+
+* Mosaïque et découpage testés sur des tuiles synthétiques, sans réseau ni
+  modèle.
+
 # opencanopy 1.0.3
 
 Version de tests : le cache de modèle d'inférence, introduit en 1.0.1, est

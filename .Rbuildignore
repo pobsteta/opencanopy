@@ -12,6 +12,7 @@
 ^_pkgdown\.yml$
 ^pkgdown$
 ^CLAUDE\.md$
+^pilotage$
 ^cran-comments\.md$
 ^codecov\.yml$
 

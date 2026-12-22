@@ -321,6 +321,57 @@ download_wms_tile <- function(bbox, layer, res_m = RES_IGN, dest_file,
   return(NULL)
 }
 
+#' Caler une emprise sur la grille des pixels
+#'
+#' Élargit l'emprise au multiple de `res_m` le plus proche, vers l'extérieur.
+#' Sans ce calage, la dernière tuile WMS de chaque ligne a une résolution
+#' légèrement fausse (0.2000001 m) et `terra::merge()` la rééchantillonne.
+#'
+#' @param bbox c(xmin, ymin, xmax, ymax)
+#' @param res_m Résolution en mètres
+#' @return c(xmin, ymin, xmax, ymax) calée
+#' @keywords internal
+.caler_emprise <- function(bbox, res_m) {
+  px <- unname(bbox) / res_m
+  # La tolérance évite d'ajouter un pixel sur une borne déjà calée
+  c(floor(px[1:2] + 1e-6), ceiling(px[3:4] - 1e-6)) * res_m
+}
+
+#' Type de données commun à plusieurs rasters
+#'
+#' `terra` écrit par défaut en `FLT4S` (4 octets par pixel). Sur une grande
+#' emprise, une mosaïque de tuiles `INT1U` dépasse alors la limite de 4 Go d'un
+#' GeoTIFF et l'écriture échoue (`cannot write values`). On assemble donc dans
+#' le type des tuiles, ou dans le plus petit type qui les contient toutes.
+#'
+#' @param rasters Liste de SpatRasters lus depuis des fichiers
+#' @return Nom de type `terra` ; `"FLT4S"` si un type est inconnu (raster en
+#'   mémoire)
+#' @keywords internal
+.type_commun <- function(rasters) {
+  types <- unique(unlist(lapply(rasters, terra::datatype)))
+  if (length(types) == 1 && nzchar(types)) return(types)
+
+  # Bornes des valeurs que chaque type représente exactement
+  bornes <- list(INT1U = c(0, 255), INT1S = c(-128, 127),
+                 INT2U = c(0, 65535), INT2S = c(-32768, 32767),
+                 INT4U = c(0, 4294967295), INT4S = c(-2147483648, 2147483647))
+  if (!all(types %in% c(names(bornes), "FLT4S", "FLT8S"))) return("FLT4S")
+
+  # FLT4S ne représente pas exactement les entiers sur 4 octets
+  if ("FLT8S" %in% types) return("FLT8S")
+  if ("FLT4S" %in% types) {
+    return(if (any(types %in% c("INT4U", "INT4S"))) "FLT8S" else "FLT4S")
+  }
+
+  mini <- min(vapply(bornes[types], `[`, numeric(1), 1))
+  maxi <- max(vapply(bornes[types], `[`, numeric(1), 2))
+  for (type in names(bornes)) {
+    if (bornes[[type]][1] <= mini && bornes[[type]][2] >= maxi) return(type)
+  }
+  "FLT8S"
+}
+
 #' Télécharger une ortho IGN complète pour une emprise (avec tuilage automatique)
 #'
 #' Découpe en sous-tuiles si l'emprise dépasse la limite WMS (4096 px)
@@ -336,6 +387,7 @@ download_wms_tile <- function(bbox, layer, res_m = RES_IGN, dest_file,
 download_ign_tiled <- function(bbox, layer, res_m = RES_IGN,
                                 output_dir, prefix = "ortho",
                                 progress_callback = NULL) {
+  bbox <- .caler_emprise(bbox, res_m)
   xmin <- bbox[1]; ymin <- bbox[2]; xmax <- bbox[3]; ymax <- bbox[4]
 
   # Taille max d'une tuile WMS en mètres
@@ -408,7 +460,11 @@ download_ign_tiled <- function(bbox, layer, res_m = RES_IGN,
     mosaic <- tile_rasters[[1]]
   } else {
     message("Mosa\u00efquage de ", length(tile_rasters), " tuiles...")
-    mosaic <- do.call(terra::merge, unname(tile_rasters))
+    # Écrite sur disque dans le type des tuiles (cf. .type_commun()) : le
+    # raster rendu garde ce type, ce qu'un raster en mémoire ne ferait pas.
+    mosaic <- terra::merge(terra::sprc(unname(tile_rasters)),
+                           filename = tempfile(fileext = ".tif"),
+                           datatype = .type_commun(tile_rasters))
   }
 
   return(mosaic)
@@ -513,14 +569,14 @@ download_ortho_for_aoi <- function(aoi, output_dir, res_m = RES_IGN,
   )
   names(irc)[1:min(3, nlyr(irc))] <- c("PIR", "Rouge", "Vert")[1:min(3, nlyr(irc))]
 
-  # Découper aux limites exactes de l'AOI
+  # Découper aux limites exactes de l'AOI et sauvegarder les mosaïques finales
+  # (CRS rattaché à l'autorité EPSG). Le type des tuiles est imposé, sinon
+  # terra écrit en FLT4S et dépasse 4 Go sur une grande emprise.
   aoi_vect <- vect(st_union(aoi))
-  rvb <- crop(rvb, aoi_vect)
-  irc <- crop(irc, aoi_vect)
-
-  # Sauvegarder les mosaïques finales (CRS rattaché à l'autorité EPSG)
-  writeRaster(ancrer_crs_l93(rvb), rvb_path, overwrite = TRUE)
-  writeRaster(ancrer_crs_l93(irc), irc_path, overwrite = TRUE)
+  crop(ancrer_crs_l93(rvb), aoi_vect, filename = rvb_path, overwrite = TRUE,
+       datatype = .type_commun(list(rvb)))
+  crop(ancrer_crs_l93(irc), aoi_vect, filename = irc_path, overwrite = TRUE,
+       datatype = .type_commun(list(irc)))
 
   # Recharger depuis les fichiers consolidés pour que les SpatRaster
   # pointent vers ortho_rvb.tif / ortho_irc.tif (et non les tuiles)
