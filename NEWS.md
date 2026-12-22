@@ -11,6 +11,10 @@
   demandée est calée sur la grille des pixels, ce qui supprime leur
   rééchantillonnage. Elle peut s'élargir de moins d'un pixel avant le découpage
   à l'AOI.
+* **Le téléchargement des poids échouait quand l'API Hugging Face ne répondait
+  pas** — les noms de secours, `pvtv2_best.ckpt` et `unet_best.ckpt`, n'existent
+  pas dans le dépôt `AI4Forest/Open-Canopy`. Ce sont désormais `pvtv2.ckpt` et
+  `unet.ckpt`.
 
 ### Nouveautés
 
