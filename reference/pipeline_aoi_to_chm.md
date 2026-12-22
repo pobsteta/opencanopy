@@ -16,7 +16,8 @@ pipeline_aoi_to_chm(
   millesime_irc = MILLESIME_IRC,
   ndvi_threshold = 0.25,
   ndwi_threshold = 0.2,
-  progress_callback = NULL
+  progress_callback = NULL,
+  reutiliser_tuiles = TRUE
 )
 ```
 
@@ -68,6 +69,11 @@ pipeline_aoi_to_chm(
 
   Fonction appelée à chaque étape avec une liste décrivant l'avancement
   ; `NULL` pour ne rien émettre
+
+- reutiliser_tuiles:
+
+  Par défaut (`TRUE`), une relance garde les ortho et les tuiles WMS
+  déjà présentes dans `output_dir` ; `FALSE` retélécharge tout
 
 ## Value
 

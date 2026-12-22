@@ -11,7 +11,8 @@ download_ortho_for_aoi(
   res_m = RES_IGN,
   millesime_ortho = MILLESIME_ORTHO,
   millesime_irc = MILLESIME_IRC,
-  progress_callback = NULL
+  progress_callback = NULL,
+  reutiliser_tuiles = TRUE
 )
 ```
 
@@ -41,6 +42,11 @@ download_ortho_for_aoi(
 
   Fonction appelée à chaque étape avec une liste décrivant l'avancement
   ; `NULL` pour ne rien émettre
+
+- reutiliser_tuiles:
+
+  `FALSE` force le retéléchargement : ni les tuiles ni `ortho_rvb.tif` /
+  `ortho_irc.tif` déjà présents ne sont réutilisés
 
 ## Value
 

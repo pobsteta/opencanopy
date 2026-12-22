@@ -170,3 +170,11 @@ confirms they have already bitten:
   [`.resolve_hf_path()`](https://pobsteta.github.io/opencanopy/reference/dot-resolve_hf_path.md)
   (`fc6427d`), and (c) downsampling before RStudio preview (`d4634b1`) —
   keep these fixes in mind when touching the download / display code.
+
+## Méthode
+
+Ce dépôt suit la méthode de l’Impératrice (plugin `imperatrice`),
+pilotée par l’orchestrateur de nemetonplateforme. Missions dans
+`pilotage/missions/`, avancement dans `pilotage/kanban.md`, mémoire dans
+`pilotage/journal.md` (ajout seul). Commande de tests :
+`.claude/test-command`.

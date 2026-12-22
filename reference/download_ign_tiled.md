@@ -11,7 +11,8 @@ download_ign_tiled(
   res_m = RES_IGN,
   output_dir,
   prefix = "ortho",
-  progress_callback = NULL
+  progress_callback = NULL,
+  reutiliser_tuiles = TRUE
 )
 ```
 
@@ -41,6 +42,11 @@ download_ign_tiled(
 
   Fonction appelée à chaque étape avec une liste décrivant l'avancement
   ; `NULL` pour ne rien émettre
+
+- reutiliser_tuiles:
+
+  Garder les tuiles déjà présentes dans `output_dir` et encore valables
+  (`TRUE`), ou tout retélécharger (`FALSE`)
 
 ## Value
 
