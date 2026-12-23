@@ -5,24 +5,29 @@
 \title{Prédire la hauteur de canopée depuis une image SPOT 6-7}
 \usage{
 predict_chm_from_spot(
-  pan,
-  xs,
+  pan = NULL,
+  xs = NULL,
   aoi_path = NULL,
   output_dir = file.path(getwd(), "outputs"),
   model_name = "pvtv2",
   model_path = NULL,
   open_canopy_src = NULL,
   valeur_max = 2000,
+  annees = NULL,
+  mois = 5:9,
+  nuages_max = 20,
   progress_callback = NULL
 )
 }
 \arguments{
-\item{pan}{Chemin de l'image panchromatique (1.5 m)}
+\item{pan}{Chemin de l'image panchromatique (1.5 m) ; \code{NULL} pour télécharger}
 
-\item{xs}{Chemin de l'image couleur (6 m ; Rouge, Vert, Bleu, PIR)}
+\item{xs}{Chemin de l'image couleur (6 m ; Rouge, Vert, Bleu, PIR) ; \code{NULL}
+pour télécharger}
 
 \item{aoi_path}{Zone d'étude (GeoPackage) ; \code{NULL} pour l'image entière,
-déconseillé sur une scène complète (60 km de côté)}
+déconseillé sur une scène complète (60 km de côté). Obligatoire pour
+télécharger}
 
 \item{output_dir}{Répertoire de sortie}
 
@@ -33,6 +38,9 @@ déconseillé sur une scène complète (60 km de côté)}
 \item{open_canopy_src}{Chemin vers le code source Open-Canopy (facultatif)}
 
 \item{valeur_max}{Valeur brute ramenée à 255 (2000 chez les auteurs)}
+
+\item{annees, mois, nuages_max}{Choix de l'image à télécharger, voir
+\code{\link[=download_spot_for_aoi]{download_spot_for_aoi()}}}
 
 \item{progress_callback}{Fonction appelée à chaque étape ; \code{NULL} pour rien}
 }
@@ -47,15 +55,19 @@ l'erreur moyenne à 10 m est de 1,8 m avec l'image SPOT d'août 2024, contre
 6,2 m avec l'ortho IGN. Une seule commune a été testée.
 }
 \details{
-Les images (panchromatique et couleur 4 bandes) sont en licence ouverte chez
-DINAMIS. Prendre une image d'été et \strong{ne modifier ni les couleurs ni le
-nombre de bits}.
+Sans \code{pan} ni \code{xs}, l'image est cherchée et téléchargée pour la zone par
+\code{\link[=download_spot_for_aoi]{download_spot_for_aoi()}}. Avec ses propres images, en prendre une d'été et
+\strong{ne modifier ni les couleurs ni le nombre de bits}.
 
 La carte ne permet pas de découper les houppiers, et les peuplements de plus
 de 20 m restent sous-estimés.
 }
 \examples{
 \dontrun{
+# L'image est téléchargée
+predict_chm_from_spot(aoi_path = "foret.gpkg", annees = 2024)
+
+# Avec ses propres images
 predict_chm_from_spot("spot_20240824_pan.tif", "spot_20240824_xs.tif",
                       aoi_path = "foret.gpkg")
 }

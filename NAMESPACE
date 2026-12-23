@@ -52,6 +52,7 @@ export(download_model)
 export(download_open_canopy_src)
 export(pipeline_aoi_to_chm)
 export(predict_chm_from_spot)
+export(download_spot_for_aoi)
 
 import(terra)
 import(sf)
