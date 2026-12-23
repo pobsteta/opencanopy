@@ -11,6 +11,9 @@
   l'appelle quand aucune image n'est fournie. Demande le module Python
   `teledetection` et un compte DINAMIS gratuit.
 * L'opérateur `%||%` est défini dans le paquet : il manquait avant R 4.4.
+* Dans une session R neuve, la recherche de l'env `open_canopy` ne démarre plus
+  le Python par défaut de reticulate (erreur « already bound to a different
+  Python »).
 * **Alerte quand l'image est trop claire pour le modèle** — les modèles
   Open-Canopy ont appris sur SPOT 6-7, où les forêts sont deux à quatre fois
   plus sombres dans le visible que sur l'ortho IGN. Sur la forêt de Chaux, le
