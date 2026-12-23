@@ -7,6 +7,8 @@ depuis un fichier AOI GeoPackage.
 
 - [`pipeline_aoi_to_chm()`](https://pobsteta.github.io/opencanopy/reference/pipeline_aoi_to_chm.md)
   : Pipeline complet : AOI → Ortho IGN → CHM prédit
+- [`predict_chm_from_spot()`](https://pobsteta.github.io/opencanopy/reference/predict_chm_from_spot.md)
+  : Prédire la hauteur de canopée depuis une image SPOT 6-7
 
 ## Telechargement de donnees
 
@@ -30,6 +32,8 @@ Face).
   : Télécharger les ortho RVB et IRC pour une AOI
 - [`download_pretrained_model()`](https://pobsteta.github.io/opencanopy/reference/download_pretrained_model.md)
   : Télécharger les modèles pré-entraînés depuis Hugging Face
+- [`download_spot_for_aoi()`](https://pobsteta.github.io/opencanopy/reference/download_spot_for_aoi.md)
+  : Télécharger l'image SPOT 6-7 d'une zone
 - [`download_wms_tile()`](https://pobsteta.github.io/opencanopy/reference/download_wms_tile.md)
   : Télécharger une tuile WMS IGN
 - [`hf_download_file()`](https://pobsteta.github.io/opencanopy/reference/hf_download_file.md)

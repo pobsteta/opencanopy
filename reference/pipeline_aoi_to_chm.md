@@ -17,7 +17,8 @@ pipeline_aoi_to_chm(
   ndvi_threshold = 0.25,
   ndwi_threshold = 0.2,
   progress_callback = NULL,
-  reutiliser_tuiles = TRUE
+  reutiliser_tuiles = TRUE,
+  couleurs = c("brutes", "spot")
 )
 ```
 
@@ -74,6 +75,12 @@ pipeline_aoi_to_chm(
 
   Par défaut (`TRUE`), une relance garde les ortho et les tuiles WMS
   déjà présentes dans `output_dir` ; `FALSE` retélécharge tout
+
+- couleurs:
+
+  `"brutes"` (défaut) donne l'ortho telle quelle au modèle ; `"spot"`
+  rapproche ses couleurs de celles des images SPOT, ce qui supprime les
+  sauts entre tuiles mais surestime les hauteurs (à recaler sur LiDAR)
 
 ## Value
 

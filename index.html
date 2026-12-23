@@ -223,7 +223,14 @@
 <div class="section level3">
 <h3 id="id_3-prédire-la-hauteur-de-canopée">3. Prédire la hauteur de canopée<a class="anchor" aria-label="anchor" href="#id_3-pr%C3%A9dire-la-hauteur-de-canop%C3%A9e"></a>
 </h3>
+<p><strong>Depuis une image SPOT 6-7 (à préférer)</strong> : c’est l’imagerie sur laquelle les modèles ont appris. L’image est téléchargée pour la zone.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Une seule fois, dans l'env open_canopy : pip install teledetection</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pobsteta/opencanopy" class="external-link">opencanopy</a></span><span class="op">)</span></span>
+<span><span class="va">chm</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/predict_chm_from_spot.html">predict_chm_from_spot</a></span><span class="op">(</span>aoi_path <span class="op">=</span> <span class="st">"foret.gpkg"</span><span class="op">)</span></span></code></pre></div>
+<p>La première fois, un lien s’affiche : l’ouvrir et se connecter à DINAMIS (compte gratuit).</p>
+<p><strong>Depuis l’ortho IGN :</strong></p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"R/prediction_open_canopy.R"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Configurer l'environnement Python</span></span>
@@ -245,7 +252,7 @@
 <div class="section level3">
 <h3 id="id_4-pipeline-complet-aoi--chm-nouveau">4. Pipeline complet AOI → CHM (nouveau)<a class="anchor" aria-label="anchor" href="#id_4-pipeline-complet-aoi--chm-nouveau"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"R/pipeline_aoi_to_chm.R"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Lancer le pipeline avec un fichier GeoPackage</span></span>

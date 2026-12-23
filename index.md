@@ -138,6 +138,21 @@ chm_stats <- compute_chm_stats(chm)
 
 ### 3. Prédire la hauteur de canopée
 
+**Depuis une image SPOT 6-7 (à préférer)** : c’est l’imagerie sur
+laquelle les modèles ont appris. L’image est téléchargée pour la zone.
+
+``` r
+
+# Une seule fois, dans l'env open_canopy : pip install teledetection
+library(opencanopy)
+chm <- predict_chm_from_spot(aoi_path = "foret.gpkg")
+```
+
+La première fois, un lien s’affiche : l’ouvrir et se connecter à DINAMIS
+(compte gratuit).
+
+**Depuis l’ortho IGN :**
+
 ``` r
 
 source("R/prediction_open_canopy.R")

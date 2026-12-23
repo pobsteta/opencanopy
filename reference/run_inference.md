@@ -13,7 +13,8 @@ run_inference(
   tile_size = 1000,
   overlap = 200,
   open_canopy_src = NULL,
-  progress_callback = NULL
+  progress_callback = NULL,
+  couleurs = c("brutes", "spot")
 )
 ```
 
@@ -42,6 +43,19 @@ run_inference(
 - overlap:
 
   Chevauchement entre tuiles en mètres (fondu au recollement)
+
+- open_canopy_src:
+
+  Chemin vers le code source Open-Canopy (pour PVTv2)
+
+- progress_callback:
+
+  Fonction appelée à chaque étape ; `NULL` pour rien
+
+- couleurs:
+
+  `"brutes"` ou `"spot"`, voir
+  [`pipeline_aoi_to_chm()`](https://pobsteta.github.io/opencanopy/reference/pipeline_aoi_to_chm.md)
 
 ## Value
 

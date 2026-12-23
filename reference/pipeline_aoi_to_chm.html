@@ -51,7 +51,8 @@
 <span>  ndvi_threshold <span class="op">=</span> <span class="fl">0.25</span>,</span>
 <span>  ndwi_threshold <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  progress_callback <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  reutiliser_tuiles <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  reutiliser_tuiles <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  couleurs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"brutes"</span>, <span class="st">"spot"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -109,6 +110,12 @@ décrivant l'avancement ; <code>NULL</code> pour ne rien émettre</p></dd>
 <dt id="arg-reutiliser-tuiles">reutiliser_tuiles<a class="anchor" aria-label="anchor" href="#arg-reutiliser-tuiles"></a></dt>
 <dd><p>Par défaut (<code>TRUE</code>), une relance garde les ortho et
 les tuiles WMS déjà présentes dans <code>output_dir</code> ; <code>FALSE</code> retélécharge tout</p></dd>
+
+
+<dt id="arg-couleurs">couleurs<a class="anchor" aria-label="anchor" href="#arg-couleurs"></a></dt>
+<dd><p><code>"brutes"</code> (défaut) donne l'ortho telle quelle au modèle ;
+<code>"spot"</code> rapproche ses couleurs de celles des images SPOT, ce qui supprime
+les sauts entre tuiles mais surestime les hauteurs (à recaler sur LiDAR)</p></dd>
 
 </dl></div>
     <div class="section level2">
