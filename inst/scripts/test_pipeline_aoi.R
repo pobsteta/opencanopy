@@ -89,11 +89,10 @@ library(reticulate)
 # Détecter l'environnement conda (Miniforge, Miniconda, Anaconda)
 conda_found <- FALSE
 
-# 1. Si Python est déjà dans le PATH (ex: RStudio lancé depuis conda activate)
-python_in_path <- tryCatch({
-  cfg <- py_config()
-  nzchar(cfg$python)
-}, error = function(e) FALSE)
+# 1. Si Python tourne déjà dans cette session
+# py_config() lancerait Python, et ce choix est définitif : ne regarder que s'il
+# tourne déjà.
+python_in_path <- py_available(initialize = FALSE)
 
 if (!python_in_path) {
   # 2. Chercher l'env conda par nom (fonctionne avec Miniforge/Miniconda/Anaconda)

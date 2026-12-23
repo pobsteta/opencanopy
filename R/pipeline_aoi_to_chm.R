@@ -697,6 +697,19 @@ resample_to_spot <- function(ign_raster) {
 # 4. Inférence Open-Canopy via Python (reticulate)
 # ==============================================================================
 
+#' Python déjà lancé par reticulate, sans en lancer un
+#'
+#' `reticulate::py_config()` démarre Python s'il ne l'est pas : l'appeler avant
+#' `use_python()` lie la session au Python par défaut (un env `uv` temporaire
+#' avec les versions récentes de reticulate), et ce choix est définitif.
+#'
+#' @return Chemin du Python lancé, ou `""`
+#' @keywords internal
+.python_deja_lance <- function() {
+  if (!reticulate::py_available(initialize = FALSE)) return("")
+  tryCatch(reticulate::py_config()$python, error = function(e) "")
+}
+
 #' Locate the open_canopy conda env Python executable.
 #'
 #' Tries, in order:
@@ -723,7 +736,7 @@ resample_to_spot <- function(ign_raster) {
   if (looks_like_open_canopy(env_py)) return(env_py)
 
   # 2. Already bound (e.g. user did reticulate::use_python() earlier)
-  current <- tryCatch(reticulate::py_config()$python, error = function(e) "")
+  current <- .python_deja_lance()
   if (looks_like_open_canopy(current)) return(current)
 
   # 3. Canonical conda install paths
@@ -780,8 +793,8 @@ resample_to_spot <- function(ign_raster) {
 setup_python <- function() {
 
   target <- .find_open_canopy_python()
-  already_bound <- tryCatch(nzchar(reticulate::py_config()$python), error = function(e) FALSE)
-  current <- if (already_bound) reticulate::py_config()$python else ""
+  current <- .python_deja_lance()
+  already_bound <- nzchar(current)
 
   if (!is.na(target)) {
     # Found a valid open_canopy python. Bind reticulate to it if not
