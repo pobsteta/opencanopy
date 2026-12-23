@@ -2112,6 +2112,94 @@ combine_rvb_irc <- function(rvb, irc) {
   return(rgbn)
 }
 
+#' Couleurs de référence des forêts sur les images SPOT d'Open-Canopy
+#'
+#' Moyenne et écart-type (valeurs 0-255) des pixels de plus de 8 m de hauteur
+#' sur une image du jeu d'entraînement : forêt de Chaux (Jura), 25 km²,
+#' `compressed_pansharpened_20230602369375.tif` (juin 2023), hauteur lue sur le
+#' LiDAR HD du même jeu. Ordre des bandes : Rouge, Vert, Bleu, PIR.
+#' @noRd
+.COULEURS_FORET_SPOT <- list(
+  moyenne    = c(16.62, 29.09, 29.81, 105.14),
+  ecart_type = c(3.63, 4.01, 3.62, 12.73)
+)
+
+#' Statistiques de couleur de la végétation d'une image 4 bandes
+#'
+#' @param r SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR), déjà à ~1.5 m
+#' @param seuil_ndvi NDVI au-dessus duquel un pixel compte comme végétation
+#' @return Liste `moyenne`, `ecart_type` (4 valeurs) et `part` (part des pixels
+#'   valides en végétation) ; `NULL` s'il y a moins de 1000 pixels de végétation
+#' @keywords internal
+.couleurs_vegetation <- function(r, seuil_ndvi = 0.15) {
+  ndvi <- (r[[4]] - r[[1]]) / (r[[4]] + r[[1]] + 1e-6)
+  vegetation <- ndvi > seuil_ndvi
+  n_veg <- as.numeric(global(vegetation, "sum", na.rm = TRUE)[1, 1])
+  n_valides <- as.numeric(global(!is.na(ndvi), "sum", na.rm = TRUE)[1, 1])
+  if (is.na(n_veg) || n_veg < 1000) return(NULL)
+
+  pixels <- mask(r, vegetation, maskvalues = c(0, NA))
+  list(moyenne    = as.numeric(global(pixels, "mean", na.rm = TRUE)[, 1]),
+       ecart_type = as.numeric(global(pixels, "sd", na.rm = TRUE)[, 1]),
+       part       = n_veg / n_valides)
+}
+
+#' Alerter quand les couleurs s'éloignent de celles des images SPOT
+#'
+#' Les modèles Open-Canopy lisent les valeurs brutes des pixels. Sur l'ortho
+#' IGN, les forêts sont deux à quatre fois plus claires dans le visible que sur
+#' SPOT : les hauteurs prédites sautent alors d'une tuile à l'autre.
+#'
+#' @param couleurs Résultat de [.couleurs_vegetation()]
+#' @param rapport_max Rapport de clarté (rouge, vert, bleu) toléré
+#' @return `TRUE` si l'alerte a été émise, `FALSE` sinon (invisible)
+#' @keywords internal
+.alerter_couleurs <- function(couleurs, rapport_max = 1.5) {
+  if (is.null(couleurs)) return(invisible(FALSE))
+  rapport <- mean(couleurs$moyenne[1:3] / .COULEURS_FORET_SPOT$moyenne[1:3])
+  if (!is.finite(rapport) || rapport <= rapport_max) return(invisible(FALSE))
+  warning(sprintf(paste0(
+    "La v\u00e9g\u00e9tation est %.1f fois plus claire que sur les images SPOT de ",
+    "l'apprentissage : les hauteurs pr\u00e9dites ne sont pas fiables en ",
+    "valeur absolue. Comparez-les \u00e0 un MNH LiDAR avant usage."), rapport),
+    call. = FALSE)
+  invisible(TRUE)
+}
+
+#' Rapprocher les couleurs de l'ortho IGN de celles des images SPOT
+#'
+#' Chaque bande est décalée et mise à l'échelle pour que la végétation de la
+#' zone (NDVI > `seuil_ndvi`) ait la moyenne et l'écart-type des forêts sur
+#' SPOT. La même transformation vaut pour toute la zone : elle ne crée pas de
+#' limite entre tuiles.
+#'
+#' **Ce que la correction ne fait pas** : elle améliore la structure de la carte
+#' (coutures, contrastes entre peuplements), pas la hauteur absolue. À
+#' Marsannay-la-Côte (forêt basse), la corrélation avec le LiDAR HD passe de 0,41
+#' à 0,71 mais le biais passe de +3,3 à +7,4 m. Un recalage sur LiDAR reste
+#' nécessaire.
+#'
+#' @param r SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR), déjà à ~1.5 m
+#' @param couleurs Résultat de [.couleurs_vegetation()], calculé si `NULL`
+#' @return SpatRaster corrigé, borné à 0-255 ; `r` inchangé, avec un
+#'   avertissement, si la végétation est insuffisante
+#' @keywords internal
+.corriger_couleurs_spot <- function(r, couleurs = .couleurs_vegetation(r)) {
+  if (is.null(couleurs) || any(!is.finite(couleurs$ecart_type)) ||
+      any(couleurs$ecart_type <= 0)) {
+    warning("Correction des couleurs impossible : pas assez de ",
+            "v\u00e9g\u00e9tation dans la zone. Couleurs brutes conserv\u00e9es.",
+            call. = FALSE)
+    return(r)
+  }
+  gain <- .COULEURS_FORET_SPOT$ecart_type / couleurs$ecart_type
+  noms <- names(r)
+  corrige <- clamp((r - couleurs$moyenne) * gain + .COULEURS_FORET_SPOT$moyenne,
+                   lower = 0, upper = 255, values = TRUE)
+  names(corrige) <- noms
+  corrige
+}
+
 #' Pipeline d'inférence complet sur un raster
 #'
 #' @param rvb SpatRaster ortho RVB (0.20m, 3 bandes)
@@ -2120,12 +2208,17 @@ combine_rvb_irc <- function(rvb, irc) {
 #' @param model_name "unet" ou "pvtv2"
 #' @param tile_size Taille des tuiles en mètres
 #' @param overlap Chevauchement entre tuiles en mètres (fondu au recollement)
+#' @param open_canopy_src Chemin vers le code source Open-Canopy (pour PVTv2)
+#' @param progress_callback Fonction appelée à chaque étape ; `NULL` pour rien
+#' @param couleurs `"brutes"` ou `"spot"`, voir [pipeline_aoi_to_chm()]
 #' @return SpatRaster CHM prédit
 #' @keywords internal
 run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
                            tile_size = 1000, overlap = 200,
                            open_canopy_src = NULL,
-                           progress_callback = NULL) {
+                           progress_callback = NULL,
+                           couleurs = c("brutes", "spot")) {
+  couleurs <- match.arg(couleurs)
   message("\n=== Inf\u00e9rence Open-Canopy ===")
 
   # 1. Combiner RVB + PIR en 4 bandes
@@ -2134,6 +2227,29 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
   # 2. Rééchantillonner de 0.20m → 1.5m
   r_1_5m <- resample_to_spot(rgbn)
 
+  # 2 bis. Couleurs : les modèles ont appris sur SPOT, bien plus sombre
+  stats_couleurs <- .couleurs_vegetation(r_1_5m)
+  .alerter_couleurs(stats_couleurs)
+  if (couleurs == "spot") {
+    message("Correction des couleurs vers SPOT")
+    r_1_5m <- .corriger_couleurs_spot(r_1_5m, stats_couleurs)
+  }
+
+  .predire_raster(r_1_5m, model_path, model_name, tile_size, overlap,
+                  open_canopy_src, progress_callback)
+}
+
+#' Prédire la hauteur sur un raster déjà prêt pour le modèle
+#'
+#' Partie commune à l'ortho IGN et aux images SPOT : tuilage, inférence, fondu.
+#'
+#' @param r_1_5m SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR) à ~1.5 m
+#' @inheritParams run_inference
+#' @return SpatRaster CHM prédit
+#' @keywords internal
+.predire_raster <- function(r_1_5m, model_path, model_name = "pvtv2",
+                            tile_size = 1000, overlap = 200,
+                            open_canopy_src = NULL, progress_callback = NULL) {
   # 3. Découper en tuiles
   tiles <- make_inference_tiles(r_1_5m, tile_size = tile_size,
                                  overlap = overlap)
@@ -2225,6 +2341,456 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 # 5. Pipeline principal
 # ==============================================================================
 
+#' Trouver, ou télécharger, le code source Open-Canopy (utile à PVTv2)
+#'
+#' @param open_canopy_src Chemin donné par l'utilisateur, rendu tel quel
+#' @param model_name "unet" ou "pvtv2"
+#' @return Chemin du code source, ou `NULL` si le modèle n'en a pas besoin
+#' @keywords internal
+.trouver_open_canopy_src <- function(open_canopy_src = NULL, model_name = "pvtv2") {
+  if (is.null(open_canopy_src) && model_name == "pvtv2") {
+    # 1. Chercher dans les emplacements courants
+    candidates <- c(
+      file.path(getwd(), "Open-Canopy"),
+      file.path(dirname(getwd()), "Open-Canopy"),
+      file.path(Sys.getenv("USERPROFILE"), "dev", "Open-Canopy"),
+      file.path(Sys.getenv("HOME"), "dev", "Open-Canopy"),
+      file.path(tools::R_user_dir("opencanopy", "cache"), "Open-Canopy")
+    )
+    for (cand in candidates) {
+      if (dir.exists(file.path(cand, "src", "models"))) {
+        open_canopy_src <- cand
+        message("Open-Canopy source d\u00e9tect\u00e9: ", open_canopy_src)
+        break
+      }
+    }
+    # 2. Sinon, télécharger automatiquement
+    if (is.null(open_canopy_src)) {
+      message("Open-Canopy source non trouv\u00e9 localement, t\u00e9l\u00e9chargement...")
+      open_canopy_src <- download_open_canopy_src()
+    }
+  }
+  open_canopy_src
+}
+
+#' Préparer une image SPOT 6-7 pour les modèles Open-Canopy
+#'
+#' Reproduit la préparation des auteurs du modèle : fusion de la couleur (6 m)
+#' et du panchromatique (1.5 m) par la méthode de Brovey à poids égaux, puis
+#' passage en 8 bits (valeurs bornées à `valeur_max`, ramenées à 0-255).
+#'
+#' @param pan SpatRaster ou chemin, image panchromatique (1 bande, valeurs brutes)
+#' @param xs SpatRaster ou chemin, image couleur : Rouge, Vert, Bleu, PIR,
+#'   valeurs brutes, sans retouche
+#' @param emprise Emprise à garder (`SpatExtent` ou objet accepté par
+#'   `terra::ext()`), dans le CRS des images ; `NULL` pour l'image entière
+#' @param valeur_max Valeur brute ramenée à 255 (2000 chez les auteurs)
+#' @return SpatRaster 4 bandes (Rouge, Vert, Bleu, PIR), valeurs entières 0-255
+#' @keywords internal
+.preparer_spot <- function(pan, xs, emprise = NULL, valeur_max = 2000) {
+  if (is.character(pan)) pan <- rast(pan)
+  if (is.character(xs)) xs <- rast(xs)
+  if (nlyr(pan) != 1) stop("L'image panchromatique doit avoir 1 bande, pas ", nlyr(pan))
+  if (nlyr(xs) != 4) {
+    stop("L'image couleur doit avoir 4 bandes (Rouge, Vert, Bleu, PIR), pas ", nlyr(xs))
+  }
+  if (!same.crs(pan, xs)) stop("Les deux images SPOT n'ont pas le m\u00eame CRS")
+
+  commune <- terra::intersect(ext(pan), ext(xs))
+  if (is.null(commune)) stop("Les deux images SPOT ne se recouvrent pas")
+  if (!is.null(emprise)) {
+    commune <- terra::intersect(commune, ext(emprise))
+    if (is.null(commune)) stop("La zone demand\u00e9e est hors des images SPOT")
+  }
+  pan <- crop(pan, commune)
+  if (max(global(pan, "max", na.rm = TRUE)[1, 1], 0, na.rm = TRUE) <= 255) {
+    warning("L'image SPOT semble d\u00e9j\u00e0 en 8 bits : il faut les valeurs brutes, ",
+            "sinon les hauteurs seront fausses.", call. = FALSE)
+  }
+
+  # 0 = hors image dans les produits SPOT
+  xs <- resample(subst(crop(xs, extend(ext(pan), 60)), 0, NA), pan, method = "cubic")
+  rapport <- subst(pan, 0, NA) / mean(xs)
+  r <- floor(clamp(round(xs * rapport), 0, valeur_max) / valeur_max * 255)
+  names(r) <- c("Rouge", "Vert", "Bleu", "PIR")
+  r
+}
+
+# Catalogue DINAMIS des images SPOT 6-7 (licence ouverte Etalab 2.0)
+.STAC_SPOT <- "https://api.stac.teledetection.fr"
+.COLLECTION_SPOT <- "dinamis-openspot-6-7"
+
+#' Chercher les images SPOT 6-7 qui couvrent une zone
+#'
+#' Consulte le catalogue DINAMIS, sans connexion, et classe les images :
+#' année la plus récente d'abord, puis la moins nuageuse.
+#'
+#' @param zone Objet sf ou sfc en Lambert-93
+#' @param annees Années acceptées ; `NULL` pour toutes
+#' @param mois Mois acceptés
+#' @param nuages_max Couverture nuageuse maximale de la scène entière, en %
+#' @return data.frame : id, date, nuages, ms, pan (adresses non signées)
+#' @keywords internal
+.chercher_spot <- function(zone, annees = NULL, mois = 5:9, nuages_max = 20) {
+  emprise <- st_as_sfc(st_bbox(zone))
+  bb <- st_bbox(st_transform(emprise, 4326))
+  url <- paste0(.STAC_SPOT, "/search?collections=", .COLLECTION_SPOT,
+                "&bbox=", paste(sprintf("%.6f", bb), collapse = ","), "&limit=100")
+  lots <- list()
+  while (!is.null(url)) {
+    texte <- .lire_page_stac(url)
+    page <- jsonlite::fromJSON(texte, simplifyVector = FALSE)
+    if (length(page$features) == 0) break
+    couvre <- st_covers(
+      st_transform(st_geometry(st_read(texte, quiet = TRUE)), 2154),
+      emprise, sparse = FALSE)[, 1]
+    lots[[length(lots) + 1]] <- data.frame(
+      id = vapply(page$features, function(f) f$id, ""),
+      date = as.Date(vapply(page$features, function(f) {
+        substr(f$properties$datetime %||% NA_character_, 1, 10)
+      }, "")),
+      nuages = vapply(page$features, function(f) {
+        as.numeric(f$properties[["eo:cloud_cover"]] %||% NA)
+      }, 0),
+      ms = vapply(page$features, function(f) f$assets$MS$href %||% NA_character_, ""),
+      pan = vapply(page$features, function(f) f$assets$PAN$href %||% NA_character_, ""),
+      couvre = couvre)
+    suite <- Filter(function(l) identical(l$rel, "next"), page$links)
+    suivante <- if (length(suite) > 0) suite[[1]]$href else NULL
+    url <- if (identical(suivante, url)) NULL else suivante
+  }
+  vide <- data.frame(id = character(), date = as.Date(character()),
+                     nuages = numeric(), ms = character(), pan = character())
+  if (length(lots) == 0) return(vide)
+  r <- do.call(rbind, lots)
+  an <- as.integer(format(r$date, "%Y"))
+  garder <- r$couvre & !is.na(r$date) & !is.na(r$ms) & !is.na(r$pan) &
+    as.integer(format(r$date, "%m")) %in% mois &
+    (is.na(r$nuages) | r$nuages <= nuages_max) &
+    (is.null(annees) | an %in% annees)
+  r <- r[garder, names(vide)]
+  r <- r[order(-as.integer(format(r$date, "%Y")), r$nuages, na.last = TRUE), ]
+  rownames(r) <- NULL
+  r
+}
+
+# Fourni par R à partir de la version 4.4 seulement (fichier utilisable seul)
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
+#' Lire une page du catalogue STAC
+#' @param url Adresse de la page
+#' @return Texte JSON
+#' @keywords internal
+.lire_page_stac <- function(url) {
+  req <- httr2::request(url)
+  req <- httr2::req_timeout(req, 60)
+  req <- httr2::req_retry(req, max_tries = 3)
+  tryCatch(httr2::resp_body_string(httr2::req_perform(req)), error = function(e) {
+    stop("Le catalogue des images SPOT ne r\u00e9pond pas (", .STAC_SPOT, ") : ",
+         conditionMessage(e), call. = FALSE)
+  })
+}
+
+#' Obtenir les adresses de téléchargement des images SPOT
+#'
+#' DINAMIS demande une connexion personnelle. Elle est gérée par le module
+#' Python officiel `teledetection` : au premier appel, un lien s'affiche, à
+#' ouvrir dans un navigateur. opencanopy ne voit ni mot de passe ni clé.
+#'
+#' La session est gardée dans un dossier propre à opencanopy, pour ne pas
+#' reprendre une ancienne clé ; `TLD_CONFIG_DIR` permet d'en choisir un autre.
+#'
+#' @param urls Adresses à signer
+#' @return Adresses signées, valables quelques heures, à ne pas afficher
+#' @keywords internal
+.signer_spot <- function(urls) {
+  if (!nzchar(Sys.getenv("TLD_CONFIG_DIR"))) {
+    Sys.setenv(TLD_CONFIG_DIR = file.path(tools::R_user_dir("opencanopy", "config"),
+                                          "teledetection"))
+  }
+  python <- .find_open_canopy_python()
+  if (!is.na(python) && !reticulate::py_available(initialize = FALSE)) {
+    reticulate::use_python(python, required = TRUE)
+  }
+  if (!reticulate::py_module_available("teledetection")) {
+    stop("Module Python 'teledetection' manquant. Installez-le dans l'env '",
+         CONDA_ENV, "' :\n  conda activate ", CONDA_ENV,
+         "\n  pip install teledetection", call. = FALSE)
+  }
+  # Si Python tournait déjà, il ne voit pas Sys.setenv()
+  os <- reticulate::import("os")
+  os$environ$update(list(TLD_CONFIG_DIR = Sys.getenv("TLD_CONFIG_DIR")))
+
+  message("Connexion \u00e0 DINAMIS. Si un lien s'affiche, ouvrez-le dans votre ",
+          "navigateur et connectez-vous.")
+  signees <- tryCatch(
+    reticulate::import("teledetection")$sign_urls(as.list(urls)),
+    error = function(e) {
+      cle <- if (nzchar(Sys.getenv("TLD_ACCESS_KEY"))) {
+        paste0("\nUne cl\u00e9 est d\u00e9finie dans TLD_ACCESS_KEY : si elle est ancienne, ",
+               "red\u00e9marrez R et, avant tout le reste, lancez\n",
+               "  Sys.unsetenv(c(\"TLD_ACCESS_KEY\", \"TLD_SECRET_KEY\"))")
+      }
+      stop("Connexion \u00e0 DINAMIS refus\u00e9e : ", .masquer_signature(conditionMessage(e)),
+           cle, call. = FALSE)
+    })
+  unlist(signees[urls], use.names = FALSE)
+}
+
+#' Retirer d'un message la partie signée des adresses
+#' @param x Texte
+#' @return Texte sans ce qui suit le `?` des adresses
+#' @keywords internal
+.masquer_signature <- function(x) gsub("\\?[^[:space:]\"'<>]*", "?...", x)
+
+#' Lire à distance la partie utile d'une image SPOT
+#'
+#' Seule la zone est lue, pas la scène entière. Les valeurs restent brutes.
+#'
+#' @param url Adresse signée
+#' @param sortie Fichier GeoTIFF à écrire
+#' @param emprise bbox en Lambert-93
+#' @return `sortie`
+#' @keywords internal
+.extraire_spot <- function(url, sortie, emprise) {
+  provisoire <- paste0(sortie, ".part.tif")
+  on.exit(unlink(provisoire), add = TRUE)
+  erreurs <- character()
+  ok <- withCallingHandlers(
+    tryCatch(
+      sf::gdal_utils(
+        "translate", paste0("/vsicurl/", url), provisoire, quiet = TRUE,
+        options = c("-projwin", emprise[["xmin"]], emprise[["ymax"]],
+                    emprise[["xmax"]], emprise[["ymin"]],
+                    "-projwin_srs", "EPSG:2154", "-co", "COMPRESS=DEFLATE"),
+        config_options = c(GDAL_DISABLE_READDIR_ON_OPEN = "EMPTY_DIR",
+                           CPL_VSIL_CURL_USE_HEAD = "NO",
+                           GDAL_HTTP_MAX_RETRY = "5", GDAL_HTTP_RETRY_DELAY = "3")),
+      error = function(e) {
+        erreurs <<- c(erreurs, conditionMessage(e))
+        FALSE
+      }),
+    warning = function(w) {
+      erreurs <<- c(erreurs, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  if (!isTRUE(ok) || !file.exists(provisoire)) {
+    stop("lecture impossible : ",
+         .masquer_signature(paste(unique(erreurs), collapse = " ; ")), call. = FALSE)
+  }
+  unlink(sortie)
+  file.rename(provisoire, sortie)
+  sortie
+}
+
+#' Vérifier qu'une image SPOT est lisible et remplit la zone
+#' @param chemin Fichier GeoTIFF
+#' @param bandes Nombre de bandes attendu
+#' @param emprise bbox en Lambert-93
+#' @return `TRUE`, ou le défaut constaté en texte
+#' @keywords internal
+.controler_spot <- function(chemin, bandes, emprise) {
+  if (!file.exists(chemin)) return("fichier absent")
+  r <- tryCatch(suppressWarnings(rast(chemin)), error = function(e) NULL)
+  if (is.null(r)) return("fichier illisible")
+  if (nlyr(r) != bandes) return(sprintf("%d bande(s) au lieu de %d", nlyr(r), bandes))
+  zone <- vect(st_transform(st_as_sfc(emprise), st_crs(crs(r))))
+  e <- ext(r)
+  z <- ext(zone)
+  if (z$xmin < e$xmin || z$xmax > e$xmax || z$ymin < e$ymin || z$ymax > e$ymax) {
+    return("zone non couverte")
+  }
+  v <- values(crop(r[[1]], z))
+  vide <- mean(is.na(v) | v == 0)
+  if (vide > 0.05) return(sprintf("%.0f %% de la zone est vide", 100 * vide))
+  TRUE
+}
+
+#' Télécharger l'image SPOT 6-7 d'une zone
+#'
+#' Cherche dans le catalogue ouvert DINAMIS une image d'été qui couvre toute
+#' la zone, puis ne télécharge que la partie utile : panchromatique (1.5 m) et
+#' couleur (6 m), en valeurs brutes. Par défaut, l'année la plus récente, et
+#' dans cette année l'image la moins nuageuse.
+#'
+#' La première fois, un lien s'affiche : il faut l'ouvrir et se connecter à
+#' DINAMIS (compte gratuit). Cette connexion passe par le module Python
+#' `teledetection`, à installer dans l'env `open_canopy`
+#' (`pip install teledetection`, Python 3.10 ou plus).
+#'
+#' Le taux de nuages est celui de la scène entière (60 km de côté) : vérifier
+#' à l'œil qu'aucun nuage ne couvre la zone. Une zone à cheval sur deux scènes
+#' n'est pas traitée.
+#'
+#' @param aoi_path Zone d'étude (GeoPackage)
+#' @param output_dir Répertoire de sortie
+#' @param annees Années acceptées, par exemple `2022:2024` ; `NULL` pour toutes
+#' @param mois Mois acceptés (mai à septembre : arbres en feuilles)
+#' @param nuages_max Couverture nuageuse maximale de la scène, en %
+#' @param marge Largeur ajoutée autour de la zone, en mètres
+#' @return Liste : `pan` et `xs` (chemins), `date`, `nuages`, `id`
+#' @examples
+#' \dontrun{
+#' img <- download_spot_for_aoi("foret.gpkg", annees = 2024)
+#' terra::plotRGB(terra::rast(img$xs), stretch = "lin")
+#' }
+download_spot_for_aoi <- function(aoi_path,
+                                  output_dir = file.path(getwd(), "outputs"),
+                                  annees = NULL,
+                                  mois = 5:9,
+                                  nuages_max = 20,
+                                  marge = 250) {
+  zone <- st_union(load_aoi(aoi_path))
+  emprise <- st_bbox(zone)
+  large <- st_bbox(st_buffer(st_as_sfc(emprise), marge))
+  dir_create(output_dir)
+
+  message("Recherche d'une image SPOT 6-7 (catalogue DINAMIS)")
+  choix <- .chercher_spot(zone, annees, mois, nuages_max)
+  if (nrow(choix) == 0) {
+    stop("Aucune image SPOT ne couvre toute la zone avec ces crit\u00e8res (ann\u00e9es : ",
+         if (is.null(annees)) "toutes" else paste(annees, collapse = ", "),
+         " ; mois : ", paste(mois, collapse = ", "), " ; nuages : ", nuages_max,
+         " % au plus).", call. = FALSE)
+  }
+  message(nrow(choix), " image(s) possible(s), du ", min(choix$date), " au ", max(choix$date))
+
+  for (i in seq_len(min(nrow(choix), 5))) {
+    im <- choix[i, ]
+    jour <- format(im$date, "%Y%m%d")
+    # L'identifiant de la scène distingue deux images du même jour
+    base <- file.path(output_dir, paste0("spot_", gsub("[^A-Za-z0-9_-]", "_", im$id)))
+    f <- c(pan = paste0(base, "_pan.tif"), xs = paste0(base, "_xs.tif"))
+    controle <- function() {
+      etats <- list(.controler_spot(f[["pan"]], 1, emprise),
+                    .controler_spot(f[["xs"]], 4, emprise))
+      defauts <- unlist(Filter(is.character, etats))
+      if (length(defauts) > 0) paste(unique(defauts), collapse = ", ") else TRUE
+    }
+    message("Image du ", format(im$date, "%d/%m/%Y"), ", nuages : ",
+            if (is.na(im$nuages)) "inconnus" else paste0(round(im$nuages, 1), " %"))
+    resultat <- list(pan = f[["pan"]], xs = f[["xs"]], date = im$date,
+                     nuages = im$nuages, id = im$id)
+    if (isTRUE(controle())) {
+      message("  d\u00e9j\u00e0 t\u00e9l\u00e9charg\u00e9e, r\u00e9utilis\u00e9e")
+      return(resultat)
+    }
+    signees <- .signer_spot(c(im$pan, im$ms))
+    etat <- tryCatch({
+      .extraire_spot(signees[1], f[["pan"]], large)
+      .extraire_spot(signees[2], f[["xs"]], large)
+      controle()
+    }, error = function(e) conditionMessage(e))
+    if (isTRUE(etat)) {
+      message("  images : ", f[["pan"]], "\n           ", f[["xs"]])
+      return(resultat)
+    }
+    message("  \u00e9cart\u00e9e : ", etat)
+    unlink(f)
+  }
+  stop("Aucune des images SPOT essay\u00e9es n'a pu \u00eatre utilis\u00e9e (d\u00e9tail ci-dessus).",
+       call. = FALSE)
+}
+
+#' Prédire la hauteur de canopée depuis une image SPOT 6-7
+#'
+#' Voie à préférer à [pipeline_aoi_to_chm()] : les modèles Open-Canopy ont été
+#' appris sur SPOT 6-7. À Marsannay-la-Côte, face au LiDAR HD de janvier 2025,
+#' l'erreur moyenne à 10 m est de 1,8 m avec l'image SPOT d'août 2024, contre
+#' 6,2 m avec l'ortho IGN. Une seule commune a été testée.
+#'
+#' Sans `pan` ni `xs`, l'image est cherchée et téléchargée pour la zone par
+#' [download_spot_for_aoi()]. Avec ses propres images, en prendre une d'été et
+#' **ne modifier ni les couleurs ni le nombre de bits**.
+#'
+#' La carte ne permet pas de découper les houppiers, et les peuplements de plus
+#' de 20 m restent sous-estimés.
+#'
+#' @param pan Chemin de l'image panchromatique (1.5 m) ; `NULL` pour télécharger
+#' @param xs Chemin de l'image couleur (6 m ; Rouge, Vert, Bleu, PIR) ; `NULL`
+#'   pour télécharger
+#' @param aoi_path Zone d'étude (GeoPackage) ; `NULL` pour l'image entière,
+#'   déconseillé sur une scène complète (60 km de côté). Obligatoire pour
+#'   télécharger
+#' @param output_dir Répertoire de sortie
+#' @param model_name "unet" ou "pvtv2"
+#' @param model_path Chemin d'un modèle local ; `NULL` pour le télécharger
+#' @param open_canopy_src Chemin vers le code source Open-Canopy (facultatif)
+#' @param valeur_max Valeur brute ramenée à 255 (2000 chez les auteurs)
+#' @param annees,mois,nuages_max Choix de l'image à télécharger, voir
+#'   [download_spot_for_aoi()]
+#' @param progress_callback Fonction appelée à chaque étape ; `NULL` pour rien
+#' @return SpatRaster de hauteur (m) à 1.5 m, aussi écrit dans
+#'   `chm_spot_1_5m.tif`
+#' @examples
+#' \dontrun{
+#' # L'image est téléchargée
+#' predict_chm_from_spot(aoi_path = "foret.gpkg", annees = 2024)
+#'
+#' # Avec ses propres images
+#' predict_chm_from_spot("spot_20240824_pan.tif", "spot_20240824_xs.tif",
+#'                       aoi_path = "foret.gpkg")
+#' }
+predict_chm_from_spot <- function(pan = NULL, xs = NULL, aoi_path = NULL,
+                                  output_dir = file.path(getwd(), "outputs"),
+                                  model_name = "pvtv2",
+                                  model_path = NULL,
+                                  open_canopy_src = NULL,
+                                  valeur_max = 2000,
+                                  annees = NULL,
+                                  mois = 5:9,
+                                  nuages_max = 20,
+                                  progress_callback = NULL) {
+  if (is.null(pan) != is.null(xs)) {
+    stop("Donnez les deux images SPOT (pan et xs), ou aucune pour les t\u00e9l\u00e9charger")
+  }
+  telecharger <- is.null(pan)
+  if (telecharger && is.null(aoi_path)) {
+    stop("Sans images SPOT, il faut une zone (aoi_path) pour les t\u00e9l\u00e9charger")
+  }
+  manquants <- c(pan, xs, aoi_path)
+  manquants <- manquants[!file.exists(manquants)]
+  if (length(manquants) > 0) {
+    stop("Fichier introuvable : ", paste(manquants, collapse = ", "))
+  }
+  if (!is.null(model_path) && !file.exists(model_path)) {
+    stop("Fichier mod\u00e8le introuvable: ", model_path)
+  }
+  dir_create(output_dir)
+  configurer_memoire_terra()
+
+  # Vérifier Python avant de télécharger, pas après
+  setup_python()
+  if (telecharger) {
+    images <- download_spot_for_aoi(aoi_path, output_dir, annees, mois, nuages_max)
+    pan <- images$pan
+    xs <- images$xs
+  }
+
+  aoi <- NULL
+  emprise <- NULL
+  if (!is.null(aoi_path)) {
+    aoi <- vect(st_transform(st_union(load_aoi(aoi_path)), st_crs(crs(rast(pan)))))
+    emprise <- extend(ext(aoi), 200)   # du contexte autour de la zone
+  }
+  message("Pr\u00e9paration de l'image SPOT (fusion, 8 bits)")
+  image <- .preparer_spot(pan, xs, emprise, valeur_max)
+  .alerter_couleurs(.couleurs_vegetation(image))
+
+  if (is.null(model_path)) model_path <- download_model(model_name)
+  open_canopy_src <- .trouver_open_canopy_src(open_canopy_src, model_name)
+  chm <- .predire_raster(image, model_path, model_name,
+                         open_canopy_src = open_canopy_src,
+                         progress_callback = progress_callback)
+  crs(chm) <- crs(image)
+  if (!is.null(aoi)) chm <- crop(chm, aoi)
+
+  chemin <- file.path(output_dir, "chm_spot_1_5m.tif")
+  chm <- writeRaster(chm, chemin, overwrite = TRUE, gdal = c("COMPRESS=LZW"))
+  message("CHM SPOT 1.5m: ", chemin)
+  chm
+}
+
 #' Pipeline complet : AOI → Ortho IGN → CHM prédit
 #'
 #' @param aoi_path Chemin vers le fichier aoi.gpkg
@@ -2243,6 +2809,9 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 #'   décrivant l'avancement ; `NULL` pour ne rien émettre
 #' @param reutiliser_tuiles Par défaut (`TRUE`), une relance garde les ortho et
 #'   les tuiles WMS déjà présentes dans `output_dir` ; `FALSE` retélécharge tout
+#' @param couleurs `"brutes"` (défaut) donne l'ortho telle quelle au modèle ;
+#'   `"spot"` rapproche ses couleurs de celles des images SPOT, ce qui supprime
+#'   les sauts entre tuiles mais surestime les hauteurs (à recaler sur LiDAR)
 #' @return Liste avec tous les résultats
 pipeline_aoi_to_chm <- function(aoi_path,
                                   output_dir = file.path(getwd(), "outputs"),
@@ -2255,7 +2824,9 @@ pipeline_aoi_to_chm <- function(aoi_path,
                                   ndvi_threshold = 0.25,
                                   ndwi_threshold = 0.20,
                                   progress_callback = NULL,
-                                  reutiliser_tuiles = TRUE) {
+                                  reutiliser_tuiles = TRUE,
+                                  couleurs = c("brutes", "spot")) {
+  couleurs <- match.arg(couleurs)
   dir_create(output_dir)
   t0 <- Sys.time()
 
@@ -2314,34 +2885,13 @@ pipeline_aoi_to_chm <- function(aoi_path,
   message("\n>>> \u00c9TAPE 4/5 : Inf\u00e9rence du mod\u00e8le ", model_name)
   emit_phase("inference", model = model_name)
 
-  # Auto-détecter ou télécharger le code source Open-Canopy (pour PVTv2)
-  if (is.null(open_canopy_src) && model_name == "pvtv2") {
-    # 1. Chercher dans les emplacements courants
-    candidates <- c(
-      file.path(getwd(), "Open-Canopy"),
-      file.path(dirname(getwd()), "Open-Canopy"),
-      file.path(Sys.getenv("USERPROFILE"), "dev", "Open-Canopy"),
-      file.path(Sys.getenv("HOME"), "dev", "Open-Canopy"),
-      file.path(tools::R_user_dir("opencanopy", "cache"), "Open-Canopy")
-    )
-    for (cand in candidates) {
-      if (dir.exists(file.path(cand, "src", "models"))) {
-        open_canopy_src <- cand
-        message("Open-Canopy source d\u00e9tect\u00e9: ", open_canopy_src)
-        break
-      }
-    }
-    # 2. Sinon, télécharger automatiquement
-    if (is.null(open_canopy_src)) {
-      message("Open-Canopy source non trouv\u00e9 localement, t\u00e9l\u00e9chargement...")
-      open_canopy_src <- download_open_canopy_src()
-    }
-  }
+  open_canopy_src <- .trouver_open_canopy_src(open_canopy_src, model_name)
 
   # Combiner RVB + IRC (PIR) en 4 bandes, puis inférence
   chm <- run_inference(ortho$rvb, ortho$irc, model_path, model_name,
                         open_canopy_src = open_canopy_src,
-                        progress_callback = progress_callback)
+                        progress_callback = progress_callback,
+                        couleurs = couleurs)
   # L'aller-retour par rasterio recopie le CRS de l'entrée : le rattacher ici
   # couvre d'un coup chm_predicted_1_5m / _0_2m et chm_vegetation_0_2m.
   chm <- ancrer_crs_l93(chm)

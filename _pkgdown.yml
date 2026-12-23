@@ -30,6 +30,7 @@ reference:
     depuis un fichier AOI GeoPackage.
   contents:
   - pipeline_aoi_to_chm
+  - predict_chm_from_spot
 
 - title: "Telechargement de donnees"
   desc: "Orthophotos IGN (WMS Geoplateforme) et dataset Open-Canopy (Hugging Face)."

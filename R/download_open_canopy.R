@@ -30,6 +30,9 @@ library(jsonlite)
 library(curl)
 library(fs)
 
+# Fourni par R à partir de la version 4.4 seulement
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
 # ==============================================================================
 # Configuration
 # ==============================================================================

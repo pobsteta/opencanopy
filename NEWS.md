@@ -1,3 +1,27 @@
+# opencanopy (développement)
+
+### Nouveautés
+
+* **`predict_chm_from_spot()`** — prédit la hauteur depuis une image SPOT 6-7
+  (panchromatique et couleur 4 bandes, licence ouverte, DINAMIS), celle sur
+  laquelle les modèles ont appris. À Marsannay-la-Côte, face au LiDAR HD,
+  l'erreur moyenne à 10 m est de 1,8 m, contre 6,2 m avec l'ortho IGN.
+* **`download_spot_for_aoi()`** — cherche et télécharge l'image SPOT 6-7 d'une
+  zone (catalogue ouvert DINAMIS). `predict_chm_from_spot(aoi_path = ...)`
+  l'appelle quand aucune image n'est fournie. Demande le module Python
+  `teledetection` et un compte DINAMIS gratuit.
+* L'opérateur `%||%` est défini dans le paquet : il manquait avant R 4.4.
+* **Alerte quand l'image est trop claire pour le modèle** — les modèles
+  Open-Canopy ont appris sur SPOT 6-7, où les forêts sont deux à quatre fois
+  plus sombres dans le visible que sur l'ortho IGN. Sur la forêt de Chaux, le
+  même modèle se trompe de 2,0 m avec l'image SPOT 2022 et de 16,2 m avec
+  l'ortho IGN.
+* **`couleurs = "spot"` dans `pipeline_aoi_to_chm()`** (défaut : `"brutes"`,
+  résultat inchangé) — rapproche l'ortho des couleurs SPOT. À
+  Marsannay-la-Côte, les sauts entre tuiles disparaissent et la corrélation avec
+  le LiDAR HD passe de 0,41 à 0,71, mais les hauteurs sont surestimées de 7,4 m
+  (3,3 m sans correction) : à recaler sur du LiDAR avant usage.
+
 # opencanopy 1.0.4
 
 ### Bug Fixes
