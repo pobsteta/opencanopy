@@ -69,6 +69,10 @@ projets.
    - son erreur ne dépasse pas celle de FORMSpoT 2024 sur les mêmes forêts, face à un LiDAR
      de date proche.
    AlphaEarth n'est proposé que si son erreur moyenne par parcelle ne dépasse pas 3 m.
+   **Deux écarts validés par Pascal le 28 décembre 2026** (mission 363), seuils inchangés :
+   FORMSpoT est pris à **l'année de l'image SPOT** et non en 2024, car quatre LiDAR sur six
+   datent de 2021 à 2023 et la croissance et les coupes compteraient comme des erreurs ;
+   **AlphaEarth est contrôlé dans une mission suivante**, car il demande un calage à part.
    **Fordead est exclue du score** (Pascal, 28 décembre 2026) : la forêt a été ravagée par les
    scolytes et largement rasée ; une coupe entre le vol LiDAR et l'image fausserait l'écart.
    Elle ne compte ni dans les moyennes, ni parmi les cinq forêts, ni dans les seuils. Elle reste
