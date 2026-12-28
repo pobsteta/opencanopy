@@ -1,5 +1,11 @@
 # opencanopy (développement)
 
+### Licence
+
+* **opencanopy passe de MIT à GPL (>= 3)**, comme le reste de la plateforme. Les
+  versions jusqu'à 1.0.4 restent sous MIT. Le code repris d'Open-Canopy reste sous
+  Apache 2.0, dont le texte est maintenant joint.
+
 ### Nouveautés
 
 * **`predict_chm_from_spot()`** — prédit la hauteur depuis une image SPOT 6-7

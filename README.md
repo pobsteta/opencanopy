@@ -5,7 +5,7 @@
 [![Version](https://img.shields.io/badge/version-1.0.3-blue.svg?logo=github)](https://github.com/pobsteta/opencanopy)
 [![pkgdown](https://github.com/pobsteta/opencanopy/actions/workflows/pkgdown.yaml/badge.svg)](https://pobsteta.github.io/opencanopy/)
 [![codecov](https://codecov.io/gh/pobsteta/opencanopy/graph/badge.svg)](https://codecov.io/gh/pobsteta/opencanopy)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?logo=opensourceinitiative)](https://opensource.org/licenses/MIT)
+[![Licence: GPL (>= 3)](https://img.shields.io/badge/Licence-GPL%20%28%3E%3D%203%29-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
 Package R pour estimer la hauteur de canopée à partir des **ortho IGN** (RVB + IRC à 0.20m) en exploitant les modèles pré-entraînés **[Open-Canopy](https://huggingface.co/datasets/AI4Forest/Open-Canopy)** (SPOT 6-7 à 1.5m).
@@ -241,3 +241,10 @@ Ortho IGN (0.20m)                    Modèles Open-Canopy
 - **Code Python** : [fajwel/Open-Canopy](https://github.com/fajwel/Open-Canopy)
 - **BD ORTHO® IGN** : [geoservices.ign.fr/bdortho](https://geoservices.ign.fr/bdortho)
 - **Géoplateforme** : [data.geopf.fr](https://data.geopf.fr)
+
+## Licence
+
+opencanopy est distribué sous licence GPL, version 3 ou suivante (`LICENSE.md`). Les versions
+jusqu'à 1.0.4 restent sous licence MIT. Le fichier `inst/python/timmnet_standalone.py` reprend
+et adapte du code d'[Open-Canopy](https://github.com/fajwel/Open-Canopy), sous licence
+Apache 2.0 (`inst/licenses/Apache-2.0.txt`).

@@ -18,3 +18,4 @@
 
 # Configuration locale Claude Code
 ^\.claude$
+^site$

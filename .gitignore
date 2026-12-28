@@ -32,7 +32,8 @@ __pycache__/
 Thumbs.db
 
 # pkgdown (genere localement)
-docs/
+# docs/ porte le brief, la spec et les ADR
+/site/
 
 # Claude Code (configuration locale)
 .claude/settings.local.json

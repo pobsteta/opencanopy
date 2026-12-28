@@ -5,6 +5,9 @@ Embeds the minimal classes from the Open-Canopy repository so that PVTv2
 inference works without cloning the external repo.
 
 Original source: https://github.com/fajwel/Open-Canopy
+Licensed under the Apache License 2.0 (see inst/licenses/Apache-2.0.txt).
+Modified for opencanopy: the needed classes and functions were extracted from
+the files below, grouped in this single file and adapted to run standalone.
   - src/models/components/timmNet.py
   - src/models/components/utils/utils.py   (infer_output, set_first_layer)
   - src/models/components/utils/seg_blocks.py (SimpleSegmentationHead)
