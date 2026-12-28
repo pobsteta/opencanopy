@@ -92,10 +92,11 @@ dans cette année l'image la moins nuageuse.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>La première fois, un lien s'affiche : il faut l'ouvrir et se connecter à
-DINAMIS (compte gratuit). Cette connexion passe par le module Python
-<code>teledetection</code>, à installer dans l'env <code>open_canopy</code>
-(<code>pip install teledetection</code>, Python 3.10 ou plus).</p>
+    <p>Il faut une clé d'accès THEIA, gratuite : la créer sur
+<a href="https://gate.stac.teledetection.fr" class="external-link">https://gate.stac.teledetection.fr</a>, l'écrire dans <code>~/.Renviron</code>
+(<code>TLD_ACCESS_KEY=...</code> et <code>TLD_SECRET_KEY=...</code>), puis redémarrer R. Aucune
+autre connexion n'est demandée, et Python n'est pas nécessaire au
+téléchargement. Une image déjà téléchargée est réutilisée sans clé.</p>
 <p>Le taux de nuages est celui de la scène entière (60 km de côté) : vérifier
 à l'œil qu'aucun nuage ne couvre la zone. Une zone à cheval sur deux scènes
 n'est pas traitée.</p>

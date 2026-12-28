@@ -50,10 +50,11 @@ Liste : `pan` et `xs` (chemins), `date`, `nuages`, `id`
 
 ## Details
 
-La première fois, un lien s'affiche : il faut l'ouvrir et se connecter à
-DINAMIS (compte gratuit). Cette connexion passe par le module Python
-`teledetection`, à installer dans l'env `open_canopy`
-(`pip install teledetection`, Python 3.10 ou plus).
+Il faut une clé d'accès THEIA, gratuite : la créer sur
+<https://gate.stac.teledetection.fr>, l'écrire dans `~/.Renviron`
+(`TLD_ACCESS_KEY=...` et `TLD_SECRET_KEY=...`), puis redémarrer R.
+Aucune autre connexion n'est demandée, et Python n'est pas nécessaire au
+téléchargement. Une image déjà téléchargée est réutilisée sans clé.
 
 Le taux de nuages est celui de la scène entière (60 km de côté) :
 vérifier à l'œil qu'aucun nuage ne couvre la zone. Une zone à cheval sur
