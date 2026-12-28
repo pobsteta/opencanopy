@@ -81,7 +81,9 @@ projets.
    **Résultat AlphaEarth** (mission 366, [rapport](etudes/366-alphaearth.md)) : **seuil non
    tenu**. Sur les six forêts, chacune prédite à partir des cinq autres, l'erreur moyenne par
    carré d'un hectare (tenant lieu de parcelle) est de **3,12 m** (intervalle à 95 % : 2,85 à
-   3,41 m), contre 6,58 m pour la prédiction naïve.
+   3,41 m), contre 6,58 m pour la prédiction naïve. AlphaEarth n'est donc pas proposé sans
+   LiDAR à proximité ; avec un LiDAR partiel, l'erreur est au niveau du seuil (3,00 m) et
+   l'étude ne tranche pas.
 4. **Sans Python** : mêmes tuiles, écart avec PyTorch dans la tolérance de l'ADR 0001, sur
    Linux et Windows.
 5. **Continuité** : la carte 2024 recalculée est comparée à FORMSpoT 2024 ; l'écart est publié. Une coupe connue

@@ -11,7 +11,8 @@ AlphaEarth fait nettement mieux que la **prédiction naïve** (6,58 m), donc il 
 information sur la hauteur. Il fait deux fois moins bien que SPOT (1,46 m) et FORMSpoT
 (1,61 m) sur les mêmes hectares.
 
-**Recommandation : ne pas l'offrir**, ni sans LiDAR, ni avec un LiDAR partiel.
+**Recommandation : ne pas l'offrir sans LiDAR à proximité.** Avec un LiDAR partiel, l'erreur
+est au niveau du seuil et l'étude ne tranche pas.
 
 ## Résultats sans LiDAR à proximité (cas A, qui décide)
 
@@ -31,7 +32,9 @@ et, entre parenthèses, biais (prédit moins LiDAR).
 
 - **Grands arbres** (450 hectares de plus de 20 m de moyenne, sur quatre forêts) : AlphaEarth
   se trompe de **6,1 m** et les sous-estime d'autant (biais −6,1 m). SPOT : 3,0 m ;
-  FORMSpoT : 3,4 m ; naïve : 12,1 m. Aigoual n'en compte que 4.
+  FORMSpoT : 3,4 m ; naïve : 12,1 m. Ces chiffres donnent aux 4 hectares d'Aigoual le poids
+  d'une forêt entière : sans Aigoual, AlphaEarth est à **5,6 m** ; à poids égal par hectare,
+  à **5,4 m**.
 - **Biais par forêt** : de −3,0 à +2,4 m. Le biais d'ensemble, proche de zéro, vient de
   compensations.
 - **Ridge** passe sous 3 m (2,59 m), mais elle n'était là que pour information. La retenir
@@ -42,7 +45,9 @@ et, entre parenthèses, biais (prédit moins LiDAR).
 Dans chaque forêt, une moitié (ouest ou est) prédit l'autre, 200 m retirés de part et d'autre
 de la limite (1717 hectares). AlphaEarth : **3,00 m** (3,004 ; 2,77 à 3,25), naïve 5,05 m,
 ridge 2,51 m, SPOT 1,48 m, FORMSpoT 1,60 m. Par forêt, AlphaEarth va de 2,13 m (Aigoual) à
-4,70 m (Morvan). Apprendre sur la même forêt ne change donc presque rien au résultat de la forêt aléatoire.
+4,70 m (Morvan). La forêt aléatoire reste à 3,00 m (2,98 à 3,00 avec cinq autres graines, calcul du
+relecteur). Sur les mêmes hectares, le cas A donne 3,13 m : apprendre sur la même forêt change
+peu la moyenne, mais beaucoup certaines forêts (Morvan 3,39 → 4,70 m, Landes 2,89 → 2,23 m).
 
 ## La mesure, fixée d'avance
 
@@ -65,6 +70,10 @@ ridge 2,51 m, SPOT 1,48 m, FORMSpoT 1,60 m. Par forêt, AlphaEarth va de 2,13 m 
 
 - **Six forêts seulement pour apprendre**, donc cinq à chaque fois. Avec davantage de forêts
   d'apprentissage, l'erreur pourrait baisser ; cette étude ne le mesure pas.
+- **Le verdict vaut pour les réglages par défaut fixés d'avance.** Il est stable à la graine
+  (13 graines : 3,10 à 3,15 m). Mais avec plus de bandes essayées à chaque coupure (`mtry` de
+  16 à 32 au lieu de 8), l'erreur descend vers 2,8 m (calculs du relecteur). La règle ne change
+  pas, mais une nouvelle mission pourrait passer.
 - L'intervalle ne dit rien du choix des forêts : avec six autres, le chiffre pourrait passer
   d'un côté ou de l'autre de 3 m.
 - Carrés d'un hectare, et non de vraies parcelles, souvent plus grandes.
@@ -76,5 +85,6 @@ ridge 2,51 m, SPOT 1,48 m, FORMSpoT 1,60 m. Par forêt, AlphaEarth va de 2,13 m 
 
 Une nouvelle mission, avec sa mesure fixée avant tout calcul : plus de forêts
 d'apprentissage, ridge annoncée comme modèle principal, et des forêts de contrôle qui n'ont
-pas servi ici. Sans besoin nouveau, ce n'est pas utile : FORMSpoT passe avant AlphaEarth dans
-l'ordre des sources.
+pas servi ici. FORMSpoT passe avant AlphaEarth dans l'ordre des sources, mais il s'arrête en
+2024 alors qu'AlphaEarth va jusqu'en 2025, et sa licence reste à confirmer par écrit avant la
+vente. Une zone sans SPOT après 2024, ou un refus de licence, rouvrirait la question.
