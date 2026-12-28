@@ -69,6 +69,11 @@ projets.
    - son erreur ne dépasse pas celle de FORMSpoT 2024 sur les mêmes forêts, face à un LiDAR
      de date proche.
    AlphaEarth n'est proposé que si son erreur moyenne par parcelle ne dépasse pas 3 m.
+   **Fordead est exclue du score** (Pascal, 28 décembre 2026) : la forêt a été ravagée par les
+   scolytes et largement rasée ; une coupe entre le vol LiDAR et l'image fausserait l'écart.
+   Elle ne compte ni dans les moyennes, ni parmi les cinq forêts, ni dans les seuils. Elle reste
+   un **cas d'essai à part**, publié dans le rapport : sur 500 m de forêt encore debout (hauteur
+   médiane 20,9 m au LiDAR HD), le modèle a rendu 0 m avec l'ortho IGN ; à refaire avec SPOT.
 4. **Sans Python** : mêmes tuiles, écart avec PyTorch dans la tolérance de l'ADR 0001, sur
    Linux et Windows.
 5. **Continuité** : la carte 2024 recalculée est comparée à FORMSpoT 2024 ; l'écart est publié. Une coupe connue
