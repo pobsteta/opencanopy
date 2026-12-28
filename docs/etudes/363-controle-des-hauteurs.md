@@ -2,14 +2,17 @@
 
 ## Réponse
 
-**Les seuils de la spec sont tenus, tous.** Sur six forêts, à 10 m, la hauteur calculée avec
-SPOT (modèle PVTv2) s'écarte du LiDAR HD de **2,26 m en moyenne**, avec un biais de
-−0,29 m. **Contre FORMSpoT, c'est une égalité** (2,265 m contre 2,269 m) : la ligne est
-« tenue » de 4 mm, ce qui ne permet pas de dire que SPOT fait mieux.
+**Les seuils d'erreur (3 m sur l'ensemble, 4 m par forêt) et de biais (2 m) sont tenus
+nettement. La ligne « erreur ≤ celle de FORMSpoT » ne l'est que de 4 mm avec les choix de la
+fiche, et bascule en « non tenu » avec d'autres choix raisonnables : c'est une égalité** (voir
+[Solidité de l'égalité avec FORMSpoT](#solidité-de-légalité-avec-formspot)). Sur six forêts, à
+10 m, la hauteur calculée avec SPOT (modèle PVTv2) s'écarte du LiDAR HD de **2,26 m en
+moyenne**, avec un biais de −0,29 m.
 
 **À savoir avant de décider :** les grands arbres sont sous-estimés. Au-dessus de 20 m, le
-biais est de **−4,2 m** (FORMSpoT : −4,4 m). La spec demande de le publier à part ; il
-dépasserait le seuil de 2 m s'il lui était appliqué.
+biais de SPOT est de **−4,2 m à poids égal par forêt**, et de **−2,6 m en comptant chaque
+cellule de 10 m une fois** (FORMSpoT : −4,4 m et −3,6 m). La spec demande de le publier à
+part ; il dépasserait le seuil de 2 m, dans les deux cas, s'il lui était appliqué.
 
 | Seuil (à 10 m) | Forêt | Valeur | Limite | Verdict |
 |---|---|---|---|---|
@@ -91,6 +94,30 @@ Erreur moyenne absolue, puis biais entre parenthèses (carte moins LiDAR), en m�
 Ventoux et à l'Aigoual ; Bercé est à égalité. L'égalité d'ensemble tient surtout aux Landes :
 sur les cinq autres forêts, FORMSpoT fait mieux (2,26 m contre 2,42 m).
 
+## Solidité de l'égalité avec FORMSpoT
+
+FORMSpoT n'est pas un juge indépendant. D'après
+[son article](https://doi.org/10.48550/arXiv.2512.17021), c'est lui aussi un PVTv2, avec les
+poids publiés avec Open-Canopy (« we used the pretrained model weights released with the
+dataset »), appliqué aux images SPOT 6-7, dont les cartes sont ensuite recalées et lissées
+dans le temps (« co-registered and spatio-temporally regularized »). **L'égalité est donc
+attendue.**
+
+Erreur moyenne à 10 m sur les six forêts, selon d'autres choix raisonnables. Tableau calculé
+par le relecteur de la PR, indépendamment du script ; aucun réglage n'a été changé. Sa
+première ligne diffère de 1 mm au plus de celle du rapport (2,265 et 2,269).
+
+| Choix | SPOT | FORMSpoT | « SPOT ≤ FORMSpoT » |
+|---|---|---|---|
+| Ceux de la fiche et de la PR | 2,266 | 2,268 | tenu |
+| Landes et formations herbacées gardées | 2,108 | 2,087 | non tenu |
+| « Forêt fermée sans couvert arboré » écartée aussi | 2,331 | 2,282 | non tenu |
+| FORMSpoT 2024 pour Bercé, Morvan et Landes | 2,266 | 2,254 | non tenu |
+| Sans les Landes | 2,424 | 2,261 | non tenu |
+
+Par rééchantillonnage de blocs de 200 m (calcul du relecteur), l'écart SPOT − FORMSpoT est
+compris entre −0,06 et +0,05 m (95 %) : **c'est une égalité.**
+
 ## Par classe de hauteur, à 10 m
 
 Classe d'après le LiDAR. `n` : cellules de 10 m.
@@ -124,9 +151,16 @@ sont surestimées, les grandes sous-estimées.
 ## Coupes entre les deux dates
 
 Signalée quand FORMSpoT passe d'au moins 5 m à moins de 5 m entre l'année de l'image et la
-suivante, et que les deux dates sont à plus de 60 jours l'une de l'autre. **Presque rien
-n'est signalé** (moins de 0,001 % de Bercé, rien ailleurs) : les résultats sans coupe sont
-les mêmes au centimètre. Cette détection est grossière et a pu manquer des coupes.
+suivante, et que les deux dates sont à plus de 60 jours l'une de l'autre. Presque rien n'est
+signalé (moins de 0,001 % de Bercé, rien ailleurs). **Les lignes « sans coupe » du CSV ne sont
+donc pas un vrai résultat sans coupe : la détection en a manqué.**
+
+La relecture a trouvé **trois coupes manquées au Morvan**, 340 cellules de 10 m (3,4 ha),
+vers (779815, 6689059), (779654, 6689485) et (779969, 6688287) : SPOT y donne 21 à 25 m, le
+LiDAR 0,2 à 0,6 m. Cause : le critère exige moins de 5 m l'année suivante, et FORMSpoT y rend
+5,4 à 5,8 m. Sans ces amas, l'erreur du Morvan passe de 3,16 à 2,98 m (FORMSpoT : de 2,67 à
+2,52 m) : ces coupes jouent contre SPOT. **Le critère n'a pas été réglé après coup**, et aucun
+chiffre du rapport n'en tient compte.
 
 ## Décalage de position
 
@@ -188,13 +222,17 @@ blanc, ce qui n'est pas compté.
 - **Six carrés de 2 km ne représentent pas toute la France** (ni outre-mer, ni Corse, ni
   plusieurs essences et stations).
 - **LiDAR d'hiver sur feuillus** : Bercé et Morvan ont été survolés en janvier et février,
-  arbres sans feuilles ; la référence y est moins sûre, surtout à 1,5 m.
+  arbres sans feuilles ; la référence y est moins sûre, surtout à 1,5 m. Un LiDAR sur arbres
+  nus tend à sous-estimer la hauteur, ce qui peut gonfler le biais positif du Morvan
+  (hypothèse non mesurée).
 - **FORMSpoT** : son article dit que le modèle est entraîné sur Open-Canopy. Les six carrés
   sont à plus de 3 km des tuiles d'Open-Canopy (choix fait avant tout calcul) : rien
   n'indique qu'il ait été calé sur le LiDAR de ces zones. Cela n'a pas été confirmé par ses
   auteurs.
 - **Licence de FORMSpoT à confirmer par écrit avant la vente.**
 - **Couleurs** : au Ventoux, la végétation de l'image est 1,6 fois plus claire qu'à
-  l'apprentissage et la fonction avertit ; le résultat y reste bon (1,43 m).
+  l'apprentissage et la fonction avertit que « les hauteurs prédites ne sont pas fiables en
+  valeur absolue ». L'erreur mesurée reste sous le seuil (1,43 m), mais FORMSpoT y fait mieux
+  (1,13 m).
 - La BD Forêt, la BD TOPO et le MNH sont ceux servis le 28 décembre 2026.
 - AlphaEarth n'est pas contrôlé ici (mission suivante). Ni UNet, ni ortho IGN, ni lissage.
