@@ -1,4 +1,4 @@
-# opencanopy (développement)
+# opencanopy 1.1.0
 
 ### Contrôle AlphaEarth
 
