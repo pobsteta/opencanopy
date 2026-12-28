@@ -19,7 +19,7 @@ Depends:
 Imports:
     terra,
     sf,
-    httr2 (>= 1.0.0),
+    httr2 (>= 1.2.0),
     jsonlite,
     curl,
     fs,

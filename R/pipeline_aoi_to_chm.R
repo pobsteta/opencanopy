@@ -2510,6 +2510,43 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 # Attente (s) avant une nouvelle demande, après un 429 ou un 5xx
 .attente_reprise <- function(essai) min(2^essai, 20)
 
+# httr2 garde les fonctions de reprise avec la requête, et donc ce qu'elles
+# voient : elles sont définies ici, jamais dans une fonction qui lit la clé.
+.signature_a_reprendre <- function(resp) {
+  code <- httr2::resp_status(resp)
+  code == 429 || code >= 500
+}
+.signature_attente <- function(essai) .attente_reprise(essai)
+.signature_delai_demande <- function(resp) {
+  s <- suppressWarnings(as.numeric(httr2::resp_header(resp, "Retry-After")))
+  if (length(s) == 1 && !is.na(s)) min(s, 30) else NA_real_
+}
+.signature_sans_erreur <- function(resp) FALSE
+
+#' Joindre la clé THEIA à la demande de signature
+#'
+#' Seule fonction qui lit la clé : aucune variable ne la garde ailleurs.
+#'
+#' @param req Requête httr2
+#' @return La requête, avec la clé en en-têtes masqués
+#' @keywords internal
+.joindre_cle_theia <- function(req) {
+  acces <- trimws(Sys.getenv("TLD_ACCESS_KEY"))
+  secret <- trimws(Sys.getenv("TLD_SECRET_KEY"))
+  if (!nzchar(acces) || !nzchar(secret)) {
+    stop("Cl\u00e9 THEIA absente. Cr\u00e9ez une cl\u00e9 gratuite sur ",
+         "https://gate.stac.teledetection.fr, \u00e9crivez-la dans ~/.Renviron :\n",
+         "  TLD_ACCESS_KEY=...\n  TLD_SECRET_KEY=...\n",
+         "puis red\u00e9marrez R.", call. = FALSE)
+  }
+  if (grepl("[[:cntrl:]]", paste0(acces, secret))) {
+    stop("Cl\u00e9 THEIA illisible : v\u00e9rifiez TLD_ACCESS_KEY et TLD_SECRET_KEY ",
+         "dans ~/.Renviron, puis red\u00e9marrez R.", call. = FALSE)
+  }
+  httr2::req_headers(req, `access-key` = acces, `secret-key` = secret,
+                     .redact = c("access-key", "secret-key"))
+}
+
 #' Obtenir les adresses de téléchargement des images SPOT
 #'
 #' Demande à la passerelle THEIA de signer les adresses, avec la clé personnelle
@@ -2527,37 +2564,15 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
     stop("La cl\u00e9 THEIA n'est envoy\u00e9e qu'\u00e0 une adresse en https://.",
          call. = FALSE)
   }
-  acces <- trimws(Sys.getenv("TLD_ACCESS_KEY"))
-  secret <- trimws(Sys.getenv("TLD_SECRET_KEY"))
-  if (!nzchar(acces) || !nzchar(secret)) {
-    stop("Cl\u00e9 THEIA absente. Cr\u00e9ez une cl\u00e9 gratuite sur ",
-         "https://gate.stac.teledetection.fr, \u00e9crivez-la dans ~/.Renviron :\n",
-         "  TLD_ACCESS_KEY=...\n  TLD_SECRET_KEY=...\n",
-         "puis red\u00e9marrez R.", call. = FALSE)
-  }
-  if (grepl("[[:cntrl:]]", paste0(acces, secret))) {
-    stop("Cl\u00e9 THEIA illisible : v\u00e9rifiez TLD_ACCESS_KEY et TLD_SECRET_KEY ",
-         "dans ~/.Renviron, puis red\u00e9marrez R.", call. = FALSE)
-  }
-
-  req <- httr2::request(adresse)
-  req <- httr2::req_headers(req, `access-key` = acces, `secret-key` = secret,
-                            .redact = c("access-key", "secret-key"))
+  req <- .joindre_cle_theia(httr2::request(adresse))
   req <- httr2::req_body_json(req, list(urls = as.list(urls)))
   req <- httr2::req_options(req, followlocation = 0L)
   req <- httr2::req_timeout(req, 30)
-  req <- httr2::req_retry(
-    req, max_tries = 4,
-    is_transient = function(resp) {
-      code <- httr2::resp_status(resp)
-      code == 429 || code >= 500
-    },
-    backoff = function(essai) .attente_reprise(essai),
-    after = function(resp) {
-      s <- suppressWarnings(as.numeric(httr2::resp_header(resp, "Retry-After")))
-      if (length(s) == 1 && !is.na(s)) min(s, 30) else NA_real_
-    })
-  req <- httr2::req_error(req, is_error = function(resp) FALSE)
+  req <- httr2::req_retry(req, max_tries = 4,
+                          is_transient = .signature_a_reprendre,
+                          backoff = .signature_attente,
+                          after = .signature_delai_demande)
+  req <- httr2::req_error(req, is_error = .signature_sans_erreur)
 
   # Les erreurs d'httr2 portent la requête : elles ne sont jamais relancées.
   # verbosity = 0 : le mode bavard d'httr2 afficherait les adresses signées.
@@ -2573,8 +2588,15 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
          "https://gate.stac.teledetection.fr, puis red\u00e9marrez R.", call. = FALSE)
   }
   if (code != 200) {
-    stop("La passerelle de signature THEIA a r\u00e9pondu HTTP ", code,
-         ". R\u00e9essayez plus tard.", call. = FALSE)
+    conseil <- if (code == 429 || code >= 500) {
+      ". R\u00e9essayez plus tard."
+    } else {
+      paste0(" : la demande n'est pas accept\u00e9e telle quelle. Mettez opencanopy ",
+             "\u00e0 jour ou signalez-le sur ",
+             "https://github.com/pobsteta/opencanopy/issues.")
+    }
+    stop("La passerelle de signature THEIA a r\u00e9pondu HTTP ", code, conseil,
+         call. = FALSE)
   }
   # Une erreur de lecture JSON citerait la réponse : elle n'est pas reprise.
   hrefs <- tryCatch(

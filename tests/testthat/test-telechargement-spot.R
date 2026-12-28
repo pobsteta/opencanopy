@@ -210,7 +210,6 @@ test_that("la requete affichee ne montre pas la cle", {
   vu <- passerelle(function(n) reponse(hrefs = signees(PAN)))
   opencanopy:::.signer_spot(PAN)
   sans_secret(utils::capture.output(print(vu$req), utils::str(vu$req$headers)))
-  sans_secret(utils::capture.output(print(httr2::last_request())))
 })
 
 test_that("sans cle, le message dit comment l'obtenir et rien n'est envoye", {
@@ -311,4 +310,60 @@ test_that("le telechargement n'appelle jamais reticulate", {
     })
   expect_identical(r$id, "ete24_claire")
   sans_secret(c(dit, unlist(lapply(r, format))))
+})
+
+# Simule curl seul : httr2 garde alors sa dernière requête et sa dernière réponse
+faux_curl <- function(code, corps, env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    curl_fetch = function(handle, url, path) {
+      if (is.null(code)) stop("reseau coupe")
+      list(curl_data = list(method = "POST", url = url, status_code = code,
+                            headers = "Content-Type: application/json"),
+           body = charToRaw(corps))
+    }, .package = "httr2", .env = env)
+  testthat::local_mocked_bindings(.attente_reprise = function(essai) 0,
+                                  .package = "opencanopy", .env = env)
+}
+
+test_that("la cle n'est pas dans ce qu'httr2 garde, meme serialise", {
+  fausses_cles()
+  contient <- function(x, motif) {
+    length(grepRaw(motif, serialize(x, NULL), fixed = TRUE)) > 0
+  }
+  ok <- as.character(jsonlite::toJSON(list(hrefs = signees(PAN)), auto_unbox = TRUE))
+  cas <- list(succes = list(200, ok), refus = list(403, "{}"),
+              panne = list(503, ""), coupure = list(NULL, ""))
+  for (nom in names(cas)) {
+    faux_curl(cas[[nom]][[1]], cas[[nom]][[2]])
+    try(opencanopy:::.signer_spot(PAN), silent = TRUE)
+    garde <- list(httr2::last_request(), httr2::last_response())
+    expect_identical(garde[[1]]$url, opencanopy:::.SIGNATURE_SPOT, info = nom)
+    expect_identical(is.null(garde[[2]]), nom == "coupure", info = nom)
+    for (cle in c(CLE_A, CLE_S)) expect_false(contient(garde, cle), info = nom)
+  }
+})
+
+test_that("un 400, un 404 ou une redirection ne disent pas de reessayer", {
+  fausses_cles()
+  for (code in c(302, 400, 404)) {
+    passerelle(function(n) reponse(code, corps = ""))
+    t <- tout_voir(opencanopy:::.signer_spot(PAN))
+    expect_match(t, paste("HTTP", code), all = FALSE)
+    expect_false(any(grepl("plus tard", t)))
+    sans_secret(t)
+  }
+})
+
+test_that("les messages de GDAL sortent sans signature", {
+  testthat::local_mocked_bindings(
+    gdal_utils = function(...) {
+      warning("AVERTI https://x/a.tif?X-Amz-Signature=SIGNATURE")
+      stop("ECHEC /vsicurl/https://x/a.tif?X-Amz-Signature=SIGNATURE")
+    }, .package = "sf")
+  d <- withr::local_tempdir()
+  bb <- sf::st_bbox(c(xmin = 0, ymin = 0, xmax = 9, ymax = 9), crs = 2154)
+  t <- tout_voir(opencanopy:::.extraire_spot(PAN, file.path(d, "a.tif"), bb))
+  expect_match(t, "AVERTI", all = FALSE)
+  expect_match(t, "ECHEC", all = FALSE)
+  sans_secret(t)
 })
