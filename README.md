@@ -139,13 +139,21 @@ chm_stats <- compute_chm_stats(chm)
 modèles ont appris. L'image est téléchargée pour la zone.
 
 ```r
-# Une seule fois, dans l'env open_canopy : pip install teledetection
 library(opencanopy)
 chm <- predict_chm_from_spot(aoi_path = "foret.gpkg")
 ```
 
-La première fois, un lien s'affiche : l'ouvrir et se connecter à DINAMIS
-(compte gratuit).
+Le téléchargement demande une clé d'accès THEIA (gratuite), à créer une seule
+fois sur <https://gate.stac.teledetection.fr> puis à écrire dans `~/.Renviron` ;
+redémarrer R ensuite. Ne jamais la mettre dans un fichier du projet.
+
+```
+TLD_ACCESS_KEY=...
+TLD_SECRET_KEY=...
+```
+
+Le téléchargement seul (`download_spot_for_aoi()`) se passe de Python ;
+l'inférence en a encore besoin.
 
 **Depuis l'ortho IGN :**
 
