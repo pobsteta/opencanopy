@@ -250,6 +250,14 @@ result <- pipeline_aoi_to_chm(
   [geoservices.ign.fr/bdortho](https://geoservices.ign.fr/bdortho)
 - **Géoplateforme** : [data.geopf.fr](https://data.geopf.fr)
 
+## Licence
+
+opencanopy est distribué sous licence GPL, version 3 ou suivante
+(`LICENSE.md`). Les versions jusqu’à 1.0.4 restent sous licence MIT. Le
+fichier `inst/python/timmnet_standalone.py` reprend et adapte du code
+d’[Open-Canopy](https://github.com/fajwel/Open-Canopy), sous licence
+Apache 2.0 (`inst/licenses/Apache-2.0.txt`).
+
 # Package index
 
 ## Pipeline complet
