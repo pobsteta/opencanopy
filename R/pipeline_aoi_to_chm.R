@@ -2504,50 +2504,97 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
   })
 }
 
+# Passerelle THEIA qui signe les adresses des images SPOT
+.SIGNATURE_SPOT <- "https://signing.stac.teledetection.fr/sign_urls"
+
+# Attente (s) avant une nouvelle demande, après un 429 ou un 5xx
+.attente_reprise <- function(essai) min(2^essai, 20)
+
 #' Obtenir les adresses de téléchargement des images SPOT
 #'
-#' DINAMIS demande une connexion personnelle. Elle est gérée par le module
-#' Python officiel `teledetection` : au premier appel, un lien s'affiche, à
-#' ouvrir dans un navigateur. opencanopy ne voit ni mot de passe ni clé.
-#'
-#' La session est gardée dans un dossier propre à opencanopy, pour ne pas
-#' reprendre une ancienne clé ; `TLD_CONFIG_DIR` permet d'en choisir un autre.
+#' Demande à la passerelle THEIA de signer les adresses, avec la clé personnelle
+#' lue dans `TLD_ACCESS_KEY` et `TLD_SECRET_KEY`. Tout se fait en R. La clé
+#' n'est envoyée qu'en `https://`, sans suivre de redirection, et n'apparaît
+#' dans aucun message.
 #'
 #' @param urls Adresses à signer
-#' @return Adresses signées, valables quelques heures, à ne pas afficher
+#' @param adresse Adresse de la passerelle de signature
+#' @return Adresses signées, dans l'ordre de `urls`, valables quelques heures, à
+#'   ne pas afficher
 #' @keywords internal
-.signer_spot <- function(urls) {
-  if (!nzchar(Sys.getenv("TLD_CONFIG_DIR"))) {
-    Sys.setenv(TLD_CONFIG_DIR = file.path(tools::R_user_dir("opencanopy", "config"),
-                                          "teledetection"))
+.signer_spot <- function(urls, adresse = .SIGNATURE_SPOT) {
+  if (!grepl("^https://[^/]", adresse)) {
+    stop("La cl\u00e9 THEIA n'est envoy\u00e9e qu'\u00e0 une adresse en https://.",
+         call. = FALSE)
   }
-  python <- .find_open_canopy_python()
-  if (!is.na(python) && !reticulate::py_available(initialize = FALSE)) {
-    reticulate::use_python(python, required = TRUE)
+  acces <- trimws(Sys.getenv("TLD_ACCESS_KEY"))
+  secret <- trimws(Sys.getenv("TLD_SECRET_KEY"))
+  if (!nzchar(acces) || !nzchar(secret)) {
+    stop("Cl\u00e9 THEIA absente. Cr\u00e9ez une cl\u00e9 gratuite sur ",
+         "https://gate.stac.teledetection.fr, \u00e9crivez-la dans ~/.Renviron :\n",
+         "  TLD_ACCESS_KEY=...\n  TLD_SECRET_KEY=...\n",
+         "puis red\u00e9marrez R.", call. = FALSE)
   }
-  if (!reticulate::py_module_available("teledetection")) {
-    stop("Module Python 'teledetection' manquant. Installez-le dans l'env '",
-         CONDA_ENV, "' :\n  conda activate ", CONDA_ENV,
-         "\n  pip install teledetection", call. = FALSE)
+  if (grepl("[[:cntrl:]]", paste0(acces, secret))) {
+    stop("Cl\u00e9 THEIA illisible : v\u00e9rifiez TLD_ACCESS_KEY et TLD_SECRET_KEY ",
+         "dans ~/.Renviron, puis red\u00e9marrez R.", call. = FALSE)
   }
-  # Si Python tournait déjà, il ne voit pas Sys.setenv()
-  os <- reticulate::import("os")
-  os$environ$update(list(TLD_CONFIG_DIR = Sys.getenv("TLD_CONFIG_DIR")))
 
-  message("Connexion \u00e0 DINAMIS. Si un lien s'affiche, ouvrez-le dans votre ",
-          "navigateur et connectez-vous.")
-  signees <- tryCatch(
-    reticulate::import("teledetection")$sign_urls(as.list(urls)),
-    error = function(e) {
-      cle <- if (nzchar(Sys.getenv("TLD_ACCESS_KEY"))) {
-        paste0("\nUne cl\u00e9 est d\u00e9finie dans TLD_ACCESS_KEY : si elle est ancienne, ",
-               "red\u00e9marrez R et, avant tout le reste, lancez\n",
-               "  Sys.unsetenv(c(\"TLD_ACCESS_KEY\", \"TLD_SECRET_KEY\"))")
-      }
-      stop("Connexion \u00e0 DINAMIS refus\u00e9e : ", .masquer_signature(conditionMessage(e)),
-           cle, call. = FALSE)
+  req <- httr2::request(adresse)
+  req <- httr2::req_headers(req, `access-key` = acces, `secret-key` = secret,
+                            .redact = c("access-key", "secret-key"))
+  req <- httr2::req_body_json(req, list(urls = as.list(urls)))
+  req <- httr2::req_options(req, followlocation = 0L)
+  req <- httr2::req_timeout(req, 30)
+  req <- httr2::req_retry(
+    req, max_tries = 4,
+    is_transient = function(resp) {
+      code <- httr2::resp_status(resp)
+      code == 429 || code >= 500
+    },
+    backoff = function(essai) .attente_reprise(essai),
+    after = function(resp) {
+      s <- suppressWarnings(as.numeric(httr2::resp_header(resp, "Retry-After")))
+      if (length(s) == 1 && !is.na(s)) min(s, 30) else NA_real_
     })
-  unlist(signees[urls], use.names = FALSE)
+  req <- httr2::req_error(req, is_error = function(resp) FALSE)
+
+  # Les erreurs d'httr2 portent la requête : elles ne sont jamais relancées.
+  # verbosity = 0 : le mode bavard d'httr2 afficherait les adresses signées.
+  resp <- tryCatch(httr2::req_perform(req, verbosity = 0), error = function(e) NULL)
+  if (is.null(resp)) {
+    stop("La passerelle de signature THEIA ne r\u00e9pond pas (", adresse, "). ",
+         "V\u00e9rifiez la connexion, puis r\u00e9essayez.", call. = FALSE)
+  }
+  code <- httr2::resp_status(resp)
+  if (code %in% c(401, 403)) {
+    stop("Cl\u00e9 THEIA refus\u00e9e (HTTP ", code, "). V\u00e9rifiez TLD_ACCESS_KEY et ",
+         "TLD_SECRET_KEY dans ~/.Renviron, ou cr\u00e9ez une nouvelle cl\u00e9 sur ",
+         "https://gate.stac.teledetection.fr, puis red\u00e9marrez R.", call. = FALSE)
+  }
+  if (code != 200) {
+    stop("La passerelle de signature THEIA a r\u00e9pondu HTTP ", code,
+         ". R\u00e9essayez plus tard.", call. = FALSE)
+  }
+  # Une erreur de lecture JSON citerait la réponse : elle n'est pas reprise.
+  hrefs <- tryCatch(
+    jsonlite::fromJSON(httr2::resp_body_string(resp), simplifyVector = FALSE)$hrefs,
+    error = function(e) NULL)
+  if (!is.list(hrefs)) {
+    stop("R\u00e9ponse illisible de la passerelle de signature THEIA.", call. = FALSE)
+  }
+  vapply(urls, function(u) {
+    signee <- hrefs[[u]]
+    if (!is.character(signee) || length(signee) != 1) {
+      stop("La passerelle THEIA n'a pas rendu l'adresse de ",
+           .masquer_signature(u), call. = FALSE)
+    }
+    if (identical(signee, u) || !grepl("^https://[^?]+\\?.", signee)) {
+      stop("La passerelle THEIA a rendu une adresse non sign\u00e9e pour ",
+           .masquer_signature(u), call. = FALSE)
+    }
+    signee
+  }, "", USE.NAMES = FALSE)
 }
 
 #' Retirer d'un message la partie signée des adresses
@@ -2626,10 +2673,11 @@ run_inference <- function(rvb, irc, model_path, model_name = "pvtv2",
 #' couleur (6 m), en valeurs brutes. Par défaut, l'année la plus récente, et
 #' dans cette année l'image la moins nuageuse.
 #'
-#' La première fois, un lien s'affiche : il faut l'ouvrir et se connecter à
-#' DINAMIS (compte gratuit). Cette connexion passe par le module Python
-#' `teledetection`, à installer dans l'env `open_canopy`
-#' (`pip install teledetection`, Python 3.10 ou plus).
+#' Il faut une clé d'accès THEIA, gratuite : la créer sur
+#' <https://gate.stac.teledetection.fr>, l'écrire dans `~/.Renviron`
+#' (`TLD_ACCESS_KEY=...` et `TLD_SECRET_KEY=...`), puis redémarrer R. Aucune
+#' autre connexion n'est demandée, et Python n'est pas nécessaire au
+#' téléchargement. Une image déjà téléchargée est réutilisée sans clé.
 #'
 #' Le taux de nuages est celui de la scène entière (60 km de côté) : vérifier
 #' à l'œil qu'aucun nuage ne couvre la zone. Une zone à cheval sur deux scènes

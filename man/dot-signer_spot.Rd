@@ -4,21 +4,21 @@
 \alias{.signer_spot}
 \title{Obtenir les adresses de téléchargement des images SPOT}
 \usage{
-.signer_spot(urls)
+.signer_spot(urls, adresse = .SIGNATURE_SPOT)
 }
 \arguments{
 \item{urls}{Adresses à signer}
+
+\item{adresse}{Adresse de la passerelle de signature}
 }
 \value{
-Adresses signées, valables quelques heures, à ne pas afficher
+Adresses signées, dans l'ordre de \code{urls}, valables quelques heures, à
+ne pas afficher
 }
 \description{
-DINAMIS demande une connexion personnelle. Elle est gérée par le module
-Python officiel \code{teledetection} : au premier appel, un lien s'affiche, à
-ouvrir dans un navigateur. opencanopy ne voit ni mot de passe ni clé.
-}
-\details{
-La session est gardée dans un dossier propre à opencanopy, pour ne pas
-reprendre une ancienne clé ; \code{TLD_CONFIG_DIR} permet d'en choisir un autre.
+Demande à la passerelle THEIA de signer les adresses, avec la clé personnelle
+lue dans \code{TLD_ACCESS_KEY} et \code{TLD_SECRET_KEY}. Tout se fait en R. La clé
+n'est envoyée qu'en \verb{https://}, sans suivre de redirection, et n'apparaît
+dans aucun message.
 }
 \keyword{internal}

@@ -14,8 +14,10 @@
   l'erreur moyenne à 10 m est de 1,8 m, contre 6,2 m avec l'ortho IGN.
 * **`download_spot_for_aoi()`** — cherche et télécharge l'image SPOT 6-7 d'une
   zone (catalogue ouvert DINAMIS). `predict_chm_from_spot(aoi_path = ...)`
-  l'appelle quand aucune image n'est fournie. Demande le module Python
-  `teledetection` et un compte DINAMIS gratuit.
+  l'appelle quand aucune image n'est fournie. Le téléchargement est tout en R :
+  il demande une clé d'accès THEIA gratuite (`TLD_ACCESS_KEY` et
+  `TLD_SECRET_KEY` dans `~/.Renviron`), ni Python, ni module `teledetection`,
+  ni lien à ouvrir.
 * L'opérateur `%||%` est défini dans le paquet : il manquait avant R 4.4.
 * Dans une session R neuve, la recherche de l'env `open_canopy` ne démarre plus
   le Python par défaut de reticulate (erreur « already bound to a different

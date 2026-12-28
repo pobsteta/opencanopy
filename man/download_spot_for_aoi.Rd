@@ -36,10 +36,11 @@ couleur (6 m), en valeurs brutes. Par défaut, l'année la plus récente, et
 dans cette année l'image la moins nuageuse.
 }
 \details{
-La première fois, un lien s'affiche : il faut l'ouvrir et se connecter à
-DINAMIS (compte gratuit). Cette connexion passe par le module Python
-\code{teledetection}, à installer dans l'env \code{open_canopy}
-(\verb{pip install teledetection}, Python 3.10 ou plus).
+Il faut une clé d'accès THEIA, gratuite : la créer sur
+\url{https://gate.stac.teledetection.fr}, l'écrire dans \verb{~/.Renviron}
+(\code{TLD_ACCESS_KEY=...} et \code{TLD_SECRET_KEY=...}), puis redémarrer R. Aucune
+autre connexion n'est demandée, et Python n'est pas nécessaire au
+téléchargement. Une image déjà téléchargée est réutilisée sans clé.
 
 Le taux de nuages est celui de la scène entière (60 km de côté) : vérifier
 à l'œil qu'aucun nuage ne couvre la zone. Une zone à cheval sur deux scènes
