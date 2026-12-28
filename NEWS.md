@@ -1,3 +1,11 @@
+# opencanopy (développement)
+
+### Contrôle AlphaEarth
+
+* La hauteur moyenne par hectare tirée d'AlphaEarth, pour une forêt sans LiDAR à
+  proximité, s'écarte de 3,12 m en moyenne sur six forêts : le seuil de 3 m n'est
+  pas tenu. Aucun changement du paquet. Rapport : `docs/etudes/366-alphaearth.md`.
+
 # opencanopy 1.1.0
 
 ### Contrôle des hauteurs
