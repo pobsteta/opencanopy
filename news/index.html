@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">opencanopy</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,31 @@
       <small>Source: <a href="https://github.com/pobsteta/opencanopy/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="opencanopy-110">opencanopy 1.1.0<a class="anchor" aria-label="anchor" href="#opencanopy-110"></a></h2>
+<div class="section level4">
+<h4 id="contrôle-des-hauteurs-1-1-0">Contrôle des hauteurs<a class="anchor" aria-label="anchor" href="#contr%C3%B4le-des-hauteurs-1-1-0"></a></h4>
+<ul><li>Sur six forêts face au LiDAR HD, la hauteur tirée de SPOT s’écarte de 2,26 m en moyenne à 10 m. Les seuils d’erreur et de biais sont tenus nettement ; face à FORMSpoT (2,27 m) c’est une égalité, qui bascule en « non tenu » avec d’autres choix raisonnables. Les arbres de plus de 20 m sont sous-estimés (−4,2 m à poids égal par forêt, −2,6 m par cellule). Rapport : <code>docs/etudes/363-controle-des-hauteurs.md</code>.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="licence-1-1-0">Licence<a class="anchor" aria-label="anchor" href="#licence-1-1-0"></a></h4>
+<ul><li>
+<strong>opencanopy passe de MIT à GPL (&gt;= 3)</strong>, comme le reste de la plateforme. Les versions jusqu’à 1.0.4 restent sous MIT. Le code repris d’Open-Canopy reste sous Apache 2.0, dont le texte est maintenant joint.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="nouveautés-1-1-0">Nouveautés<a class="anchor" aria-label="anchor" href="#nouveaut%C3%A9s-1-1-0"></a></h4>
+<ul><li>
+<strong><code><a href="../reference/predict_chm_from_spot.html">predict_chm_from_spot()</a></code></strong> — prédit la hauteur depuis une image SPOT 6-7 (panchromatique et couleur 4 bandes, licence ouverte, DINAMIS), celle sur laquelle les modèles ont appris. À Marsannay-la-Côte, face au LiDAR HD, l’erreur moyenne à 10 m est de 1,8 m, contre 6,2 m avec l’ortho IGN.</li>
+<li>
+<strong><code><a href="../reference/download_spot_for_aoi.html">download_spot_for_aoi()</a></code></strong> — cherche et télécharge l’image SPOT 6-7 d’une zone (catalogue ouvert DINAMIS). <code>predict_chm_from_spot(aoi_path = ...)</code> l’appelle quand aucune image n’est fournie. Le téléchargement est tout en R : il demande une clé d’accès THEIA gratuite (<code>TLD_ACCESS_KEY</code> et <code>TLD_SECRET_KEY</code> dans <code>~/.Renviron</code>), ni Python, ni module <code>teledetection</code>, ni lien à ouvrir.</li>
+<li>L’opérateur <code>%||%</code> est défini dans le paquet : il manquait avant R 4.4.</li>
+<li>Dans une session R neuve, la recherche de l’env <code>open_canopy</code> ne démarre plus le Python par défaut de reticulate (erreur « already bound to a different Python »).</li>
+<li>
+<strong>Alerte quand l’image est trop claire pour le modèle</strong> — les modèles Open-Canopy ont appris sur SPOT 6-7, où les forêts sont deux à quatre fois plus sombres dans le visible que sur l’ortho IGN. Sur la forêt de Chaux, le même modèle se trompe de 2,0 m avec l’image SPOT 2022 et de 16,2 m avec l’ortho IGN.</li>
+<li>
+<strong><code>couleurs = "spot"</code> dans <code><a href="../reference/pipeline_aoi_to_chm.html">pipeline_aoi_to_chm()</a></code></strong> (défaut : <code>"brutes"</code>, résultat inchangé) — rapproche l’ortho des couleurs SPOT. À Marsannay-la-Côte, les sauts entre tuiles disparaissent et la corrélation avec le LiDAR HD passe de 0,41 à 0,71, mais les hauteurs sont surestimées de 7,4 m (3,3 m sans correction) : à recaler sur du LiDAR avant usage.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.4" id="opencanopy-104">opencanopy 1.0.4<a class="anchor" aria-label="anchor" href="#opencanopy-104"></a></h2>
 <div class="section level4">

@@ -1,5 +1,55 @@
 # Changelog
 
+## opencanopy 1.1.0
+
+#### Contrôle des hauteurs
+
+- Sur six forêts face au LiDAR HD, la hauteur tirée de SPOT s’écarte de
+  2,26 m en moyenne à 10 m. Les seuils d’erreur et de biais sont tenus
+  nettement ; face à FORMSpoT (2,27 m) c’est une égalité, qui bascule en
+  « non tenu » avec d’autres choix raisonnables. Les arbres de plus de
+  20 m sont sous-estimés (−4,2 m à poids égal par forêt, −2,6 m par
+  cellule). Rapport : `docs/etudes/363-controle-des-hauteurs.md`.
+
+#### Licence
+
+- **opencanopy passe de MIT à GPL (\>= 3)**, comme le reste de la
+  plateforme. Les versions jusqu’à 1.0.4 restent sous MIT. Le code
+  repris d’Open-Canopy reste sous Apache 2.0, dont le texte est
+  maintenant joint.
+
+#### Nouveautés
+
+- **[`predict_chm_from_spot()`](https://pobsteta.github.io/opencanopy/reference/predict_chm_from_spot.md)**
+  — prédit la hauteur depuis une image SPOT 6-7 (panchromatique et
+  couleur 4 bandes, licence ouverte, DINAMIS), celle sur laquelle les
+  modèles ont appris. À Marsannay-la-Côte, face au LiDAR HD, l’erreur
+  moyenne à 10 m est de 1,8 m, contre 6,2 m avec l’ortho IGN.
+- **[`download_spot_for_aoi()`](https://pobsteta.github.io/opencanopy/reference/download_spot_for_aoi.md)**
+  — cherche et télécharge l’image SPOT 6-7 d’une zone (catalogue ouvert
+  DINAMIS). `predict_chm_from_spot(aoi_path = ...)` l’appelle quand
+  aucune image n’est fournie. Le téléchargement est tout en R : il
+  demande une clé d’accès THEIA gratuite (`TLD_ACCESS_KEY` et
+  `TLD_SECRET_KEY` dans `~/.Renviron`), ni Python, ni module
+  `teledetection`, ni lien à ouvrir.
+- L’opérateur `%||%` est défini dans le paquet : il manquait avant R
+  4.4.
+- Dans une session R neuve, la recherche de l’env `open_canopy` ne
+  démarre plus le Python par défaut de reticulate (erreur « already
+  bound to a different Python »).
+- **Alerte quand l’image est trop claire pour le modèle** — les modèles
+  Open-Canopy ont appris sur SPOT 6-7, où les forêts sont deux à quatre
+  fois plus sombres dans le visible que sur l’ortho IGN. Sur la forêt de
+  Chaux, le même modèle se trompe de 2,0 m avec l’image SPOT 2022 et de
+  16,2 m avec l’ortho IGN.
+- **`couleurs = "spot"` dans
+  [`pipeline_aoi_to_chm()`](https://pobsteta.github.io/opencanopy/reference/pipeline_aoi_to_chm.md)**
+  (défaut : `"brutes"`, résultat inchangé) — rapproche l’ortho des
+  couleurs SPOT. À Marsannay-la-Côte, les sauts entre tuiles
+  disparaissent et la corrélation avec le LiDAR HD passe de 0,41 à 0,71,
+  mais les hauteurs sont surestimées de 7,4 m (3,3 m sans correction) :
+  à recaler sur du LiDAR avant usage.
+
 ## opencanopy 1.0.4
 
 #### Bug Fixes
