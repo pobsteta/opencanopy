@@ -26,6 +26,10 @@ _Modèle de carte :_
 
 ## Planifié
 
+- [363-controle-des-hauteurs](missions/363-controle-des-hauteurs.md) · depuis le cycle 0
+  - Homme : `dev`
+  - Mission : contrôler les hauteurs SPOT sur six forêts face au LiDAR HD, seuils fixés d'avance
+  - Moyens : branche `mission/363`, PR à relire par le `relecteur`
 - [361-telechargement-spot-sans-python](missions/361-telechargement-spot-sans-python.md) · depuis le cycle 0
   - Homme : `dev`
   - Mission : télécharger les images SPOT sans Python, 2026-12-28, plafond 3 $
