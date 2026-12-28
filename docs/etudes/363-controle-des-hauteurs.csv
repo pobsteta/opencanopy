@@ -1,0 +1,541 @@
+"foret","carte","echelle","jeu","classe","n","mae","biais","score"
+"Bercé","SPOT","1,5 m","tout","toutes",1597207,3.93,-0.53,TRUE
+"Bercé","SPOT","1,5 m","tout","0-5",241034,6.23,6.05,TRUE
+"Bercé","SPOT","1,5 m","tout","5-10",90985,3.98,3.2,TRUE
+"Bercé","SPOT","1,5 m","tout","10-20",589678,2,0.54,TRUE
+"Bercé","SPOT","1,5 m","tout","20+",675510,4.78,-4.32,TRUE
+"Bercé","FORMSpoT","1,5 m","tout","toutes",1597207,4.06,-0.56,TRUE
+"Bercé","FORMSpoT","1,5 m","tout","0-5",241034,6.89,6.79,TRUE
+"Bercé","FORMSpoT","1,5 m","tout","5-10",90985,3.81,3.02,TRUE
+"Bercé","FORMSpoT","1,5 m","tout","10-20",589678,1.88,0.63,TRUE
+"Bercé","FORMSpoT","1,5 m","tout","20+",675510,5,-4.71,TRUE
+"Bercé","SPOT","10 m","tout","toutes",35904,2.57,-0.54,TRUE
+"Bercé","SPOT","10 m","tout","0-5",3220,2.13,1.61,TRUE
+"Bercé","SPOT","10 m","tout","5-10",2690,3.1,1.65,TRUE
+"Bercé","SPOT","10 m","tout","10-20",16251,1.95,0.46,TRUE
+"Bercé","SPOT","10 m","tout","20+",13743,3.31,-2.65,TRUE
+"Bercé","FORMSpoT","10 m","tout","toutes",35904,2.57,-0.57,TRUE
+"Bercé","FORMSpoT","10 m","tout","0-5",3220,2.72,2.56,TRUE
+"Bercé","FORMSpoT","10 m","tout","5-10",2690,2.5,1.69,TRUE
+"Bercé","FORMSpoT","10 m","tout","10-20",16251,1.73,0.61,TRUE
+"Bercé","FORMSpoT","10 m","tout","20+",13743,3.54,-3.13,TRUE
+"Bercé","SPOT","1 ha","tout","toutes",362,1.47,-0.53,TRUE
+"Bercé","SPOT","1 ha","tout","0-5",7,0.8,-0.33,TRUE
+"Bercé","SPOT","1 ha","tout","5-10",32,1.42,0.18,TRUE
+"Bercé","SPOT","1 ha","tout","10-20",197,1.1,0.22,TRUE
+"Bercé","SPOT","1 ha","tout","20+",126,2.09,-1.89,TRUE
+"Bercé","FORMSpoT","1 ha","tout","toutes",362,1.56,-0.56,TRUE
+"Bercé","FORMSpoT","1 ha","tout","0-5",7,0.66,0.25,TRUE
+"Bercé","FORMSpoT","1 ha","tout","5-10",32,1.02,0.42,TRUE
+"Bercé","FORMSpoT","1 ha","tout","10-20",197,1.09,0.41,TRUE
+"Bercé","FORMSpoT","1 ha","tout","20+",126,2.48,-2.37,TRUE
+"Bercé","SPOT","1,5 m","sans coupe","toutes",1597206,3.93,-0.53,TRUE
+"Bercé","SPOT","1,5 m","sans coupe","0-5",241033,6.23,6.05,TRUE
+"Bercé","SPOT","1,5 m","sans coupe","5-10",90985,3.98,3.2,TRUE
+"Bercé","SPOT","1,5 m","sans coupe","10-20",589678,2,0.54,TRUE
+"Bercé","SPOT","1,5 m","sans coupe","20+",675510,4.78,-4.32,TRUE
+"Bercé","FORMSpoT","1,5 m","sans coupe","toutes",1597206,4.06,-0.56,TRUE
+"Bercé","FORMSpoT","1,5 m","sans coupe","0-5",241033,6.89,6.79,TRUE
+"Bercé","FORMSpoT","1,5 m","sans coupe","5-10",90985,3.81,3.02,TRUE
+"Bercé","FORMSpoT","1,5 m","sans coupe","10-20",589678,1.88,0.63,TRUE
+"Bercé","FORMSpoT","1,5 m","sans coupe","20+",675510,5,-4.71,TRUE
+"Bercé","SPOT","10 m","sans coupe","toutes",35904,2.57,-0.54,TRUE
+"Bercé","SPOT","10 m","sans coupe","0-5",3220,2.13,1.61,TRUE
+"Bercé","SPOT","10 m","sans coupe","5-10",2690,3.1,1.65,TRUE
+"Bercé","SPOT","10 m","sans coupe","10-20",16251,1.95,0.46,TRUE
+"Bercé","SPOT","10 m","sans coupe","20+",13743,3.31,-2.65,TRUE
+"Bercé","FORMSpoT","10 m","sans coupe","toutes",35904,2.57,-0.57,TRUE
+"Bercé","FORMSpoT","10 m","sans coupe","0-5",3220,2.72,2.56,TRUE
+"Bercé","FORMSpoT","10 m","sans coupe","5-10",2690,2.5,1.69,TRUE
+"Bercé","FORMSpoT","10 m","sans coupe","10-20",16251,1.73,0.61,TRUE
+"Bercé","FORMSpoT","10 m","sans coupe","20+",13743,3.54,-3.13,TRUE
+"Bercé","SPOT","1 ha","sans coupe","toutes",362,1.47,-0.53,TRUE
+"Bercé","SPOT","1 ha","sans coupe","0-5",7,0.8,-0.33,TRUE
+"Bercé","SPOT","1 ha","sans coupe","5-10",32,1.42,0.18,TRUE
+"Bercé","SPOT","1 ha","sans coupe","10-20",197,1.1,0.22,TRUE
+"Bercé","SPOT","1 ha","sans coupe","20+",126,2.09,-1.89,TRUE
+"Bercé","FORMSpoT","1 ha","sans coupe","toutes",362,1.56,-0.56,TRUE
+"Bercé","FORMSpoT","1 ha","sans coupe","0-5",7,0.66,0.25,TRUE
+"Bercé","FORMSpoT","1 ha","sans coupe","5-10",32,1.02,0.42,TRUE
+"Bercé","FORMSpoT","1 ha","sans coupe","10-20",197,1.09,0.41,TRUE
+"Bercé","FORMSpoT","1 ha","sans coupe","20+",126,2.48,-2.37,TRUE
+"Morvan","SPOT","1,5 m","tout","toutes",1632392,4.14,0.99,TRUE
+"Morvan","SPOT","1,5 m","tout","0-5",452011,3.37,3.06,TRUE
+"Morvan","SPOT","1,5 m","tout","5-10",118061,4.91,3.86,TRUE
+"Morvan","SPOT","1,5 m","tout","10-20",458887,4.11,2.83,TRUE
+"Morvan","SPOT","1,5 m","tout","20+",603433,4.59,-2.53,TRUE
+"Morvan","FORMSpoT","1,5 m","tout","toutes",1632392,3.56,-0.16,TRUE
+"Morvan","FORMSpoT","1,5 m","tout","0-5",452011,3.47,2.79,TRUE
+"Morvan","FORMSpoT","1,5 m","tout","5-10",118061,3.63,2.53,TRUE
+"Morvan","FORMSpoT","1,5 m","tout","10-20",458887,2.58,0.96,TRUE
+"Morvan","FORMSpoT","1,5 m","tout","20+",603433,4.36,-3.74,TRUE
+"Morvan","SPOT","10 m","tout","toutes",36714,3.15,0.99,TRUE
+"Morvan","SPOT","10 m","tout","0-5",9073,1.98,1.74,TRUE
+"Morvan","SPOT","10 m","tout","5-10",3205,3.79,3.06,TRUE
+"Morvan","SPOT","10 m","tout","10-20",11600,3.61,2.86,TRUE
+"Morvan","SPOT","10 m","tout","20+",12836,3.41,-1.75,TRUE
+"Morvan","FORMSpoT","10 m","tout","toutes",36714,2.67,-0.16,TRUE
+"Morvan","FORMSpoT","10 m","tout","0-5",9073,2.09,1.44,TRUE
+"Morvan","FORMSpoT","10 m","tout","5-10",3205,2.59,1.93,TRUE
+"Morvan","FORMSpoT","10 m","tout","10-20",11600,2.17,1.12,TRUE
+"Morvan","FORMSpoT","10 m","tout","20+",12836,3.55,-2.97,TRUE
+"Morvan","SPOT","1 ha","tout","toutes",370,2.34,0.97,TRUE
+"Morvan","SPOT","1 ha","tout","0-5",47,0.92,0.78,TRUE
+"Morvan","SPOT","1 ha","tout","5-10",67,2.5,2.33,TRUE
+"Morvan","SPOT","1 ha","tout","10-20",146,2.67,2.48,TRUE
+"Morvan","SPOT","1 ha","tout","20+",110,2.43,-1.78,TRUE
+"Morvan","FORMSpoT","1 ha","tout","toutes",370,1.98,-0.18,TRUE
+"Morvan","FORMSpoT","1 ha","tout","0-5",47,1.18,0.46,TRUE
+"Morvan","FORMSpoT","1 ha","tout","5-10",67,1.76,1.35,TRUE
+"Morvan","FORMSpoT","1 ha","tout","10-20",146,1.51,0.88,TRUE
+"Morvan","FORMSpoT","1 ha","tout","20+",110,3.07,-2.78,TRUE
+"Morvan","SPOT","1,5 m","sans coupe","toutes",1632392,4.14,0.99,TRUE
+"Morvan","SPOT","1,5 m","sans coupe","0-5",452011,3.37,3.06,TRUE
+"Morvan","SPOT","1,5 m","sans coupe","5-10",118061,4.91,3.86,TRUE
+"Morvan","SPOT","1,5 m","sans coupe","10-20",458887,4.11,2.83,TRUE
+"Morvan","SPOT","1,5 m","sans coupe","20+",603433,4.59,-2.53,TRUE
+"Morvan","FORMSpoT","1,5 m","sans coupe","toutes",1632392,3.56,-0.16,TRUE
+"Morvan","FORMSpoT","1,5 m","sans coupe","0-5",452011,3.47,2.79,TRUE
+"Morvan","FORMSpoT","1,5 m","sans coupe","5-10",118061,3.63,2.53,TRUE
+"Morvan","FORMSpoT","1,5 m","sans coupe","10-20",458887,2.58,0.96,TRUE
+"Morvan","FORMSpoT","1,5 m","sans coupe","20+",603433,4.36,-3.74,TRUE
+"Morvan","SPOT","10 m","sans coupe","toutes",36714,3.15,0.99,TRUE
+"Morvan","SPOT","10 m","sans coupe","0-5",9073,1.98,1.74,TRUE
+"Morvan","SPOT","10 m","sans coupe","5-10",3205,3.79,3.06,TRUE
+"Morvan","SPOT","10 m","sans coupe","10-20",11600,3.61,2.86,TRUE
+"Morvan","SPOT","10 m","sans coupe","20+",12836,3.41,-1.75,TRUE
+"Morvan","FORMSpoT","10 m","sans coupe","toutes",36714,2.67,-0.16,TRUE
+"Morvan","FORMSpoT","10 m","sans coupe","0-5",9073,2.09,1.44,TRUE
+"Morvan","FORMSpoT","10 m","sans coupe","5-10",3205,2.59,1.93,TRUE
+"Morvan","FORMSpoT","10 m","sans coupe","10-20",11600,2.17,1.12,TRUE
+"Morvan","FORMSpoT","10 m","sans coupe","20+",12836,3.55,-2.97,TRUE
+"Morvan","SPOT","1 ha","sans coupe","toutes",370,2.34,0.97,TRUE
+"Morvan","SPOT","1 ha","sans coupe","0-5",47,0.92,0.78,TRUE
+"Morvan","SPOT","1 ha","sans coupe","5-10",67,2.5,2.33,TRUE
+"Morvan","SPOT","1 ha","sans coupe","10-20",146,2.67,2.48,TRUE
+"Morvan","SPOT","1 ha","sans coupe","20+",110,2.43,-1.78,TRUE
+"Morvan","FORMSpoT","1 ha","sans coupe","toutes",370,1.98,-0.18,TRUE
+"Morvan","FORMSpoT","1 ha","sans coupe","0-5",47,1.18,0.46,TRUE
+"Morvan","FORMSpoT","1 ha","sans coupe","5-10",67,1.76,1.35,TRUE
+"Morvan","FORMSpoT","1 ha","sans coupe","10-20",146,1.51,0.88,TRUE
+"Morvan","FORMSpoT","1 ha","sans coupe","20+",110,3.07,-2.78,TRUE
+"Landes","SPOT","1,5 m","tout","toutes",1386267,2.45,-0.67,TRUE
+"Landes","SPOT","1,5 m","tout","0-5",436790,2.2,1.72,TRUE
+"Landes","SPOT","1,5 m","tout","5-10",475139,1.71,-0.73,TRUE
+"Landes","SPOT","1,5 m","tout","10-20",423357,3.15,-2.47,TRUE
+"Landes","SPOT","1,5 m","tout","20+",50981,5.69,-5.64,TRUE
+"Landes","FORMSpoT","1,5 m","tout","toutes",1386267,3.05,-2.05,TRUE
+"Landes","FORMSpoT","1,5 m","tout","0-5",436790,1.96,0.54,TRUE
+"Landes","FORMSpoT","1,5 m","tout","5-10",475139,2.96,-2.57,TRUE
+"Landes","FORMSpoT","1,5 m","tout","10-20",423357,3.88,-3.65,TRUE
+"Landes","FORMSpoT","1,5 m","tout","20+",50981,6.26,-6.25,TRUE
+"Landes","SPOT printemps","1,5 m","tout","toutes",1386267,2.64,0.72,TRUE
+"Landes","SPOT printemps","1,5 m","tout","0-5",436790,3.26,3.06,TRUE
+"Landes","SPOT printemps","1,5 m","tout","5-10",475139,1.77,0.85,TRUE
+"Landes","SPOT printemps","1,5 m","tout","10-20",423357,2.67,-1.16,TRUE
+"Landes","SPOT printemps","1,5 m","tout","20+",50981,5.15,-4.86,TRUE
+"Landes","SPOT","10 m","tout","toutes",31160,1.48,-0.67,TRUE
+"Landes","SPOT","10 m","tout","0-5",9342,0.72,0.17,TRUE
+"Landes","SPOT","10 m","tout","5-10",11711,1.18,-0.3,TRUE
+"Landes","SPOT","10 m","tout","10-20",9529,2.4,-1.73,TRUE
+"Landes","SPOT","10 m","tout","20+",578,4.4,-4.32,TRUE
+"Landes","FORMSpoT","10 m","tout","toutes",31160,2.3,-2.06,TRUE
+"Landes","FORMSpoT","10 m","tout","0-5",9342,1.45,-1.11,TRUE
+"Landes","FORMSpoT","10 m","tout","5-10",11711,2.29,-2.05,TRUE
+"Landes","FORMSpoT","10 m","tout","10-20",9529,3,-2.82,TRUE
+"Landes","FORMSpoT","10 m","tout","20+",578,4.83,-4.82,TRUE
+"Landes","SPOT printemps","10 m","tout","toutes",31160,1.78,0.72,TRUE
+"Landes","SPOT printemps","10 m","tout","0-5",9342,1.52,1.35,TRUE
+"Landes","SPOT printemps","10 m","tout","5-10",11711,1.7,1.26,TRUE
+"Landes","SPOT printemps","10 m","tout","10-20",9529,2.01,-0.3,TRUE
+"Landes","SPOT printemps","10 m","tout","20+",578,3.82,-3.42,TRUE
+"Landes","SPOT","1 ha","tout","toutes",318,0.88,-0.66,TRUE
+"Landes","SPOT","1 ha","tout","0-5",66,0.37,-0.17,TRUE
+"Landes","SPOT","1 ha","tout","5-10",148,0.73,-0.46,TRUE
+"Landes","SPOT","1 ha","tout","10-20",104,1.4,-1.24,TRUE
+"Landes","SPOT","1 ha","tout","20+",0,NA,NA,TRUE
+"Landes","FORMSpoT","1 ha","tout","toutes",318,2.06,-2.05,TRUE
+"Landes","FORMSpoT","1 ha","tout","0-5",66,1.58,-1.54,TRUE
+"Landes","FORMSpoT","1 ha","tout","5-10",148,2.02,-2.01,TRUE
+"Landes","FORMSpoT","1 ha","tout","10-20",104,2.41,-2.41,TRUE
+"Landes","FORMSpoT","1 ha","tout","20+",0,NA,NA,TRUE
+"Landes","SPOT printemps","1 ha","tout","toutes",318,1.06,0.73,TRUE
+"Landes","SPOT printemps","1 ha","tout","0-5",66,1.05,1.02,TRUE
+"Landes","SPOT printemps","1 ha","tout","5-10",148,1.18,1.1,TRUE
+"Landes","SPOT printemps","1 ha","tout","10-20",104,0.89,0.02,TRUE
+"Landes","SPOT printemps","1 ha","tout","20+",0,NA,NA,TRUE
+"Landes","SPOT","1,5 m","sans coupe","toutes",1386267,2.45,-0.67,TRUE
+"Landes","SPOT","1,5 m","sans coupe","0-5",436790,2.2,1.72,TRUE
+"Landes","SPOT","1,5 m","sans coupe","5-10",475139,1.71,-0.73,TRUE
+"Landes","SPOT","1,5 m","sans coupe","10-20",423357,3.15,-2.47,TRUE
+"Landes","SPOT","1,5 m","sans coupe","20+",50981,5.69,-5.64,TRUE
+"Landes","FORMSpoT","1,5 m","sans coupe","toutes",1386267,3.05,-2.05,TRUE
+"Landes","FORMSpoT","1,5 m","sans coupe","0-5",436790,1.96,0.54,TRUE
+"Landes","FORMSpoT","1,5 m","sans coupe","5-10",475139,2.96,-2.57,TRUE
+"Landes","FORMSpoT","1,5 m","sans coupe","10-20",423357,3.88,-3.65,TRUE
+"Landes","FORMSpoT","1,5 m","sans coupe","20+",50981,6.26,-6.25,TRUE
+"Landes","SPOT printemps","1,5 m","sans coupe","toutes",1386267,2.64,0.72,TRUE
+"Landes","SPOT printemps","1,5 m","sans coupe","0-5",436790,3.26,3.06,TRUE
+"Landes","SPOT printemps","1,5 m","sans coupe","5-10",475139,1.77,0.85,TRUE
+"Landes","SPOT printemps","1,5 m","sans coupe","10-20",423357,2.67,-1.16,TRUE
+"Landes","SPOT printemps","1,5 m","sans coupe","20+",50981,5.15,-4.86,TRUE
+"Landes","SPOT","10 m","sans coupe","toutes",31160,1.48,-0.67,TRUE
+"Landes","SPOT","10 m","sans coupe","0-5",9342,0.72,0.17,TRUE
+"Landes","SPOT","10 m","sans coupe","5-10",11711,1.18,-0.3,TRUE
+"Landes","SPOT","10 m","sans coupe","10-20",9529,2.4,-1.73,TRUE
+"Landes","SPOT","10 m","sans coupe","20+",578,4.4,-4.32,TRUE
+"Landes","FORMSpoT","10 m","sans coupe","toutes",31160,2.3,-2.06,TRUE
+"Landes","FORMSpoT","10 m","sans coupe","0-5",9342,1.45,-1.11,TRUE
+"Landes","FORMSpoT","10 m","sans coupe","5-10",11711,2.29,-2.05,TRUE
+"Landes","FORMSpoT","10 m","sans coupe","10-20",9529,3,-2.82,TRUE
+"Landes","FORMSpoT","10 m","sans coupe","20+",578,4.83,-4.82,TRUE
+"Landes","SPOT printemps","10 m","sans coupe","toutes",31160,1.78,0.72,TRUE
+"Landes","SPOT printemps","10 m","sans coupe","0-5",9342,1.52,1.35,TRUE
+"Landes","SPOT printemps","10 m","sans coupe","5-10",11711,1.7,1.26,TRUE
+"Landes","SPOT printemps","10 m","sans coupe","10-20",9529,2.01,-0.3,TRUE
+"Landes","SPOT printemps","10 m","sans coupe","20+",578,3.82,-3.42,TRUE
+"Landes","SPOT","1 ha","sans coupe","toutes",318,0.88,-0.66,TRUE
+"Landes","SPOT","1 ha","sans coupe","0-5",66,0.37,-0.17,TRUE
+"Landes","SPOT","1 ha","sans coupe","5-10",148,0.73,-0.46,TRUE
+"Landes","SPOT","1 ha","sans coupe","10-20",104,1.4,-1.24,TRUE
+"Landes","SPOT","1 ha","sans coupe","20+",0,NA,NA,TRUE
+"Landes","FORMSpoT","1 ha","sans coupe","toutes",318,2.06,-2.05,TRUE
+"Landes","FORMSpoT","1 ha","sans coupe","0-5",66,1.58,-1.54,TRUE
+"Landes","FORMSpoT","1 ha","sans coupe","5-10",148,2.02,-2.01,TRUE
+"Landes","FORMSpoT","1 ha","sans coupe","10-20",104,2.41,-2.41,TRUE
+"Landes","FORMSpoT","1 ha","sans coupe","20+",0,NA,NA,TRUE
+"Landes","SPOT printemps","1 ha","sans coupe","toutes",318,1.06,0.73,TRUE
+"Landes","SPOT printemps","1 ha","sans coupe","0-5",66,1.05,1.02,TRUE
+"Landes","SPOT printemps","1 ha","sans coupe","5-10",148,1.18,1.1,TRUE
+"Landes","SPOT printemps","1 ha","sans coupe","10-20",104,0.89,0.02,TRUE
+"Landes","SPOT printemps","1 ha","sans coupe","20+",0,NA,NA,TRUE
+"Ventoux","SPOT","1,5 m","tout","toutes",1779141,2.29,-0.88,TRUE
+"Ventoux","SPOT","1,5 m","tout","0-5",598532,1.64,1.3,TRUE
+"Ventoux","SPOT","1,5 m","tout","5-10",563434,1.8,-0.62,TRUE
+"Ventoux","SPOT","1,5 m","tout","10-20",595962,3.18,-3.02,TRUE
+"Ventoux","SPOT","1,5 m","tout","20+",21213,8.62,-8.62,TRUE
+"Ventoux","FORMSpoT","1,5 m","tout","toutes",1779141,2.02,-0.48,TRUE
+"Ventoux","FORMSpoT","1,5 m","tout","0-5",598532,1.67,1.43,TRUE
+"Ventoux","FORMSpoT","1,5 m","tout","5-10",563434,1.5,-0.16,TRUE
+"Ventoux","FORMSpoT","1,5 m","tout","10-20",595962,2.68,-2.48,TRUE
+"Ventoux","FORMSpoT","1,5 m","tout","20+",21213,7.05,-7.05,TRUE
+"Ventoux","SPOT","10 m","tout","toutes",39990,1.43,-0.88,TRUE
+"Ventoux","SPOT","10 m","tout","0-5",10972,0.64,0.17,TRUE
+"Ventoux","SPOT","10 m","tout","5-10",15895,1.24,-0.49,TRUE
+"Ventoux","SPOT","10 m","tout","10-20",12985,2.27,-2.15,TRUE
+"Ventoux","SPOT","10 m","tout","20+",138,8.62,-8.62,TRUE
+"Ventoux","FORMSpoT","10 m","tout","toutes",39990,1.13,-0.48,TRUE
+"Ventoux","FORMSpoT","10 m","tout","0-5",10972,0.61,0.32,TRUE
+"Ventoux","FORMSpoT","10 m","tout","5-10",15895,0.93,-0.09,TRUE
+"Ventoux","FORMSpoT","10 m","tout","10-20",12985,1.77,-1.58,TRUE
+"Ventoux","FORMSpoT","10 m","tout","20+",138,6.4,-6.4,TRUE
+"Ventoux","SPOT","1 ha","tout","toutes",400,1.05,-0.88,TRUE
+"Ventoux","SPOT","1 ha","tout","0-5",91,0.39,-0.18,TRUE
+"Ventoux","SPOT","1 ha","tout","5-10",171,0.91,-0.63,TRUE
+"Ventoux","SPOT","1 ha","tout","10-20",138,1.65,-1.64,TRUE
+"Ventoux","SPOT","1 ha","tout","20+",0,NA,NA,TRUE
+"Ventoux","FORMSpoT","1 ha","tout","toutes",400,0.72,-0.48,TRUE
+"Ventoux","FORMSpoT","1 ha","tout","0-5",91,0.28,0.12,TRUE
+"Ventoux","FORMSpoT","1 ha","tout","5-10",171,0.54,-0.25,TRUE
+"Ventoux","FORMSpoT","1 ha","tout","10-20",138,1.23,-1.16,TRUE
+"Ventoux","FORMSpoT","1 ha","tout","20+",0,NA,NA,TRUE
+"Ventoux","SPOT","1,5 m","sans coupe","toutes",1779141,2.29,-0.88,TRUE
+"Ventoux","SPOT","1,5 m","sans coupe","0-5",598532,1.64,1.3,TRUE
+"Ventoux","SPOT","1,5 m","sans coupe","5-10",563434,1.8,-0.62,TRUE
+"Ventoux","SPOT","1,5 m","sans coupe","10-20",595962,3.18,-3.02,TRUE
+"Ventoux","SPOT","1,5 m","sans coupe","20+",21213,8.62,-8.62,TRUE
+"Ventoux","FORMSpoT","1,5 m","sans coupe","toutes",1779141,2.02,-0.48,TRUE
+"Ventoux","FORMSpoT","1,5 m","sans coupe","0-5",598532,1.67,1.43,TRUE
+"Ventoux","FORMSpoT","1,5 m","sans coupe","5-10",563434,1.5,-0.16,TRUE
+"Ventoux","FORMSpoT","1,5 m","sans coupe","10-20",595962,2.68,-2.48,TRUE
+"Ventoux","FORMSpoT","1,5 m","sans coupe","20+",21213,7.05,-7.05,TRUE
+"Ventoux","SPOT","10 m","sans coupe","toutes",39990,1.43,-0.88,TRUE
+"Ventoux","SPOT","10 m","sans coupe","0-5",10972,0.64,0.17,TRUE
+"Ventoux","SPOT","10 m","sans coupe","5-10",15895,1.24,-0.49,TRUE
+"Ventoux","SPOT","10 m","sans coupe","10-20",12985,2.27,-2.15,TRUE
+"Ventoux","SPOT","10 m","sans coupe","20+",138,8.62,-8.62,TRUE
+"Ventoux","FORMSpoT","10 m","sans coupe","toutes",39990,1.13,-0.48,TRUE
+"Ventoux","FORMSpoT","10 m","sans coupe","0-5",10972,0.61,0.32,TRUE
+"Ventoux","FORMSpoT","10 m","sans coupe","5-10",15895,0.93,-0.09,TRUE
+"Ventoux","FORMSpoT","10 m","sans coupe","10-20",12985,1.77,-1.58,TRUE
+"Ventoux","FORMSpoT","10 m","sans coupe","20+",138,6.4,-6.4,TRUE
+"Ventoux","SPOT","1 ha","sans coupe","toutes",400,1.05,-0.88,TRUE
+"Ventoux","SPOT","1 ha","sans coupe","0-5",91,0.39,-0.18,TRUE
+"Ventoux","SPOT","1 ha","sans coupe","5-10",171,0.91,-0.63,TRUE
+"Ventoux","SPOT","1 ha","sans coupe","10-20",138,1.65,-1.64,TRUE
+"Ventoux","SPOT","1 ha","sans coupe","20+",0,NA,NA,TRUE
+"Ventoux","FORMSpoT","1 ha","sans coupe","toutes",400,0.72,-0.48,TRUE
+"Ventoux","FORMSpoT","1 ha","sans coupe","0-5",91,0.28,0.12,TRUE
+"Ventoux","FORMSpoT","1 ha","sans coupe","5-10",171,0.54,-0.25,TRUE
+"Ventoux","FORMSpoT","1 ha","sans coupe","10-20",138,1.23,-1.16,TRUE
+"Ventoux","FORMSpoT","1 ha","sans coupe","20+",0,NA,NA,TRUE
+"Chartreuse","SPOT","1,5 m","tout","toutes",1681026,4.45,-0.65,TRUE
+"Chartreuse","SPOT","1,5 m","tout","0-5",119087,6.76,6.63,TRUE
+"Chartreuse","SPOT","1,5 m","tout","5-10",132630,5.07,4.5,TRUE
+"Chartreuse","SPOT","1,5 m","tout","10-20",533347,3.49,1.72,TRUE
+"Chartreuse","SPOT","1,5 m","tout","20+",895962,4.63,-3.79,TRUE
+"Chartreuse","FORMSpoT","1,5 m","tout","toutes",1681026,4.85,-2.08,TRUE
+"Chartreuse","FORMSpoT","1,5 m","tout","0-5",119087,6.94,6.84,TRUE
+"Chartreuse","FORMSpoT","1,5 m","tout","5-10",132630,4.43,3.59,TRUE
+"Chartreuse","FORMSpoT","1,5 m","tout","10-20",533347,3.1,0.11,TRUE
+"Chartreuse","FORMSpoT","1,5 m","tout","20+",895962,5.67,-5.41,TRUE
+"Chartreuse","SPOT","10 m","tout","toutes",37799,3.12,-0.65,TRUE
+"Chartreuse","SPOT","10 m","tout","0-5",1269,3.17,3.01,TRUE
+"Chartreuse","SPOT","10 m","tout","5-10",2813,3.21,2.84,TRUE
+"Chartreuse","SPOT","10 m","tout","10-20",13636,2.62,1.44,TRUE
+"Chartreuse","SPOT","10 m","tout","20+",20081,3.44,-2.78,TRUE
+"Chartreuse","FORMSpoT","10 m","tout","toutes",37799,3.37,-2.08,TRUE
+"Chartreuse","FORMSpoT","10 m","tout","0-5",1269,3.02,2.82,TRUE
+"Chartreuse","FORMSpoT","10 m","tout","5-10",2813,2.64,1.72,TRUE
+"Chartreuse","FORMSpoT","10 m","tout","10-20",13636,2.22,-0.37,TRUE
+"Chartreuse","FORMSpoT","10 m","tout","20+",20081,4.27,-4.09,TRUE
+"Chartreuse","SPOT","1 ha","tout","toutes",379,1.92,-0.66,TRUE
+"Chartreuse","SPOT","1 ha","tout","0-5",1,1.14,1.14,TRUE
+"Chartreuse","SPOT","1 ha","tout","5-10",19,1.5,1.35,TRUE
+"Chartreuse","SPOT","1 ha","tout","10-20",149,1.49,1.02,TRUE
+"Chartreuse","SPOT","1 ha","tout","20+",210,2.27,-2.04,TRUE
+"Chartreuse","FORMSpoT","1 ha","tout","toutes",379,2.31,-2.09,TRUE
+"Chartreuse","FORMSpoT","1 ha","tout","0-5",1,1.38,1.38,TRUE
+"Chartreuse","FORMSpoT","1 ha","tout","5-10",19,1.16,-0.19,TRUE
+"Chartreuse","FORMSpoT","1 ha","tout","10-20",149,1.35,-0.94,TRUE
+"Chartreuse","FORMSpoT","1 ha","tout","20+",210,3.1,-3.09,TRUE
+"Chartreuse","SPOT","1,5 m","sans coupe","toutes",1681026,4.45,-0.65,TRUE
+"Chartreuse","SPOT","1,5 m","sans coupe","0-5",119087,6.76,6.63,TRUE
+"Chartreuse","SPOT","1,5 m","sans coupe","5-10",132630,5.07,4.5,TRUE
+"Chartreuse","SPOT","1,5 m","sans coupe","10-20",533347,3.49,1.72,TRUE
+"Chartreuse","SPOT","1,5 m","sans coupe","20+",895962,4.63,-3.79,TRUE
+"Chartreuse","FORMSpoT","1,5 m","sans coupe","toutes",1681026,4.85,-2.08,TRUE
+"Chartreuse","FORMSpoT","1,5 m","sans coupe","0-5",119087,6.94,6.84,TRUE
+"Chartreuse","FORMSpoT","1,5 m","sans coupe","5-10",132630,4.43,3.59,TRUE
+"Chartreuse","FORMSpoT","1,5 m","sans coupe","10-20",533347,3.1,0.11,TRUE
+"Chartreuse","FORMSpoT","1,5 m","sans coupe","20+",895962,5.67,-5.41,TRUE
+"Chartreuse","SPOT","10 m","sans coupe","toutes",37799,3.12,-0.65,TRUE
+"Chartreuse","SPOT","10 m","sans coupe","0-5",1269,3.17,3.01,TRUE
+"Chartreuse","SPOT","10 m","sans coupe","5-10",2813,3.21,2.84,TRUE
+"Chartreuse","SPOT","10 m","sans coupe","10-20",13636,2.62,1.44,TRUE
+"Chartreuse","SPOT","10 m","sans coupe","20+",20081,3.44,-2.78,TRUE
+"Chartreuse","FORMSpoT","10 m","sans coupe","toutes",37799,3.37,-2.08,TRUE
+"Chartreuse","FORMSpoT","10 m","sans coupe","0-5",1269,3.02,2.82,TRUE
+"Chartreuse","FORMSpoT","10 m","sans coupe","5-10",2813,2.64,1.72,TRUE
+"Chartreuse","FORMSpoT","10 m","sans coupe","10-20",13636,2.22,-0.37,TRUE
+"Chartreuse","FORMSpoT","10 m","sans coupe","20+",20081,4.27,-4.09,TRUE
+"Chartreuse","SPOT","1 ha","sans coupe","toutes",379,1.92,-0.66,TRUE
+"Chartreuse","SPOT","1 ha","sans coupe","0-5",1,1.14,1.14,TRUE
+"Chartreuse","SPOT","1 ha","sans coupe","5-10",19,1.5,1.35,TRUE
+"Chartreuse","SPOT","1 ha","sans coupe","10-20",149,1.49,1.02,TRUE
+"Chartreuse","SPOT","1 ha","sans coupe","20+",210,2.27,-2.04,TRUE
+"Chartreuse","FORMSpoT","1 ha","sans coupe","toutes",379,2.31,-2.09,TRUE
+"Chartreuse","FORMSpoT","1 ha","sans coupe","0-5",1,1.38,1.38,TRUE
+"Chartreuse","FORMSpoT","1 ha","sans coupe","5-10",19,1.16,-0.19,TRUE
+"Chartreuse","FORMSpoT","1 ha","sans coupe","10-20",149,1.35,-0.94,TRUE
+"Chartreuse","FORMSpoT","1 ha","sans coupe","20+",210,3.1,-3.09,TRUE
+"Aigoual","SPOT","1,5 m","tout","toutes",1424072,2.48,0.01,TRUE
+"Aigoual","SPOT","1,5 m","tout","0-5",188507,2.38,1.96,TRUE
+"Aigoual","SPOT","1,5 m","tout","5-10",288615,2.52,1.67,TRUE
+"Aigoual","SPOT","1,5 m","tout","10-20",839670,2.13,-0.33,TRUE
+"Aigoual","SPOT","1,5 m","tout","20+",107280,5.26,-5.19,TRUE
+"Aigoual","FORMSpoT","1,5 m","tout","toutes",1424072,2.2,-0.72,TRUE
+"Aigoual","FORMSpoT","1,5 m","tout","0-5",188507,2.09,1.7,TRUE
+"Aigoual","FORMSpoT","1,5 m","tout","5-10",288615,1.75,0.73,TRUE
+"Aigoual","FORMSpoT","1,5 m","tout","10-20",839670,2,-1.2,TRUE
+"Aigoual","FORMSpoT","1,5 m","tout","20+",107280,5.19,-5.16,TRUE
+"Aigoual","SPOT printemps","1,5 m","tout","toutes",1424072,8.6,-8.24,TRUE
+"Aigoual","SPOT printemps","1,5 m","tout","0-5",188507,2.06,-0.07,TRUE
+"Aigoual","SPOT printemps","1,5 m","tout","5-10",288615,5.35,-4.97,TRUE
+"Aigoual","SPOT printemps","1,5 m","tout","10-20",839670,10.53,-10.49,TRUE
+"Aigoual","SPOT printemps","1,5 m","tout","20+",107280,13.74,-13.74,TRUE
+"Aigoual","SPOT","10 m","tout","toutes",32012,1.83,0.02,TRUE
+"Aigoual","SPOT","10 m","tout","0-5",3539,1.06,0.8,TRUE
+"Aigoual","SPOT","10 m","tout","5-10",6519,1.77,1.24,TRUE
+"Aigoual","SPOT","10 m","tout","10-20",20199,1.71,-0.08,TRUE
+"Aigoual","SPOT","10 m","tout","20+",1755,5.04,-4.99,TRUE
+"Aigoual","FORMSpoT","10 m","tout","toutes",32012,1.58,-0.72,TRUE
+"Aigoual","FORMSpoT","10 m","tout","0-5",3539,0.79,0.44,TRUE
+"Aigoual","FORMSpoT","10 m","tout","5-10",6519,1.14,0.4,TRUE
+"Aigoual","FORMSpoT","10 m","tout","10-20",20199,1.58,-0.94,TRUE
+"Aigoual","FORMSpoT","10 m","tout","20+",1755,4.8,-4.79,TRUE
+"Aigoual","SPOT printemps","10 m","tout","toutes",32012,8.38,-8.24,TRUE
+"Aigoual","SPOT printemps","10 m","tout","0-5",3539,2.04,-1.29,TRUE
+"Aigoual","SPOT printemps","10 m","tout","5-10",6519,5.22,-4.98,TRUE
+"Aigoual","SPOT printemps","10 m","tout","10-20",20199,10.12,-10.1,TRUE
+"Aigoual","SPOT printemps","10 m","tout","20+",1755,12.89,-12.89,TRUE
+"Aigoual","SPOT","1 ha","tout","toutes",321,1.13,0.02,TRUE
+"Aigoual","SPOT","1 ha","tout","0-5",18,0.75,0.73,TRUE
+"Aigoual","SPOT","1 ha","tout","5-10",59,0.98,0.83,TRUE
+"Aigoual","SPOT","1 ha","tout","10-20",240,1.13,-0.14,TRUE
+"Aigoual","SPOT","1 ha","tout","20+",4,5.15,-5.15,TRUE
+"Aigoual","FORMSpoT","1 ha","tout","toutes",321,1.02,-0.73,TRUE
+"Aigoual","FORMSpoT","1 ha","tout","0-5",18,0.21,0,TRUE
+"Aigoual","FORMSpoT","1 ha","tout","5-10",59,0.51,0.02,TRUE
+"Aigoual","FORMSpoT","1 ha","tout","10-20",240,1.14,-0.9,TRUE
+"Aigoual","FORMSpoT","1 ha","tout","20+",4,4.75,-4.75,TRUE
+"Aigoual","SPOT printemps","1 ha","tout","toutes",321,8.31,-8.31,TRUE
+"Aigoual","SPOT printemps","1 ha","tout","0-5",18,2.76,-2.76,TRUE
+"Aigoual","SPOT printemps","1 ha","tout","5-10",59,4.9,-4.87,TRUE
+"Aigoual","SPOT printemps","1 ha","tout","10-20",240,9.54,-9.54,TRUE
+"Aigoual","SPOT printemps","1 ha","tout","20+",4,9.9,-9.9,TRUE
+"Aigoual","SPOT","1,5 m","sans coupe","toutes",1424072,2.48,0.01,TRUE
+"Aigoual","SPOT","1,5 m","sans coupe","0-5",188507,2.38,1.96,TRUE
+"Aigoual","SPOT","1,5 m","sans coupe","5-10",288615,2.52,1.67,TRUE
+"Aigoual","SPOT","1,5 m","sans coupe","10-20",839670,2.13,-0.33,TRUE
+"Aigoual","SPOT","1,5 m","sans coupe","20+",107280,5.26,-5.19,TRUE
+"Aigoual","FORMSpoT","1,5 m","sans coupe","toutes",1424072,2.2,-0.72,TRUE
+"Aigoual","FORMSpoT","1,5 m","sans coupe","0-5",188507,2.09,1.7,TRUE
+"Aigoual","FORMSpoT","1,5 m","sans coupe","5-10",288615,1.75,0.73,TRUE
+"Aigoual","FORMSpoT","1,5 m","sans coupe","10-20",839670,2,-1.2,TRUE
+"Aigoual","FORMSpoT","1,5 m","sans coupe","20+",107280,5.19,-5.16,TRUE
+"Aigoual","SPOT printemps","1,5 m","sans coupe","toutes",1424072,8.6,-8.24,TRUE
+"Aigoual","SPOT printemps","1,5 m","sans coupe","0-5",188507,2.06,-0.07,TRUE
+"Aigoual","SPOT printemps","1,5 m","sans coupe","5-10",288615,5.35,-4.97,TRUE
+"Aigoual","SPOT printemps","1,5 m","sans coupe","10-20",839670,10.53,-10.49,TRUE
+"Aigoual","SPOT printemps","1,5 m","sans coupe","20+",107280,13.74,-13.74,TRUE
+"Aigoual","SPOT","10 m","sans coupe","toutes",32012,1.83,0.02,TRUE
+"Aigoual","SPOT","10 m","sans coupe","0-5",3539,1.06,0.8,TRUE
+"Aigoual","SPOT","10 m","sans coupe","5-10",6519,1.77,1.24,TRUE
+"Aigoual","SPOT","10 m","sans coupe","10-20",20199,1.71,-0.08,TRUE
+"Aigoual","SPOT","10 m","sans coupe","20+",1755,5.04,-4.99,TRUE
+"Aigoual","FORMSpoT","10 m","sans coupe","toutes",32012,1.58,-0.72,TRUE
+"Aigoual","FORMSpoT","10 m","sans coupe","0-5",3539,0.79,0.44,TRUE
+"Aigoual","FORMSpoT","10 m","sans coupe","5-10",6519,1.14,0.4,TRUE
+"Aigoual","FORMSpoT","10 m","sans coupe","10-20",20199,1.58,-0.94,TRUE
+"Aigoual","FORMSpoT","10 m","sans coupe","20+",1755,4.8,-4.79,TRUE
+"Aigoual","SPOT printemps","10 m","sans coupe","toutes",32012,8.38,-8.24,TRUE
+"Aigoual","SPOT printemps","10 m","sans coupe","0-5",3539,2.04,-1.29,TRUE
+"Aigoual","SPOT printemps","10 m","sans coupe","5-10",6519,5.22,-4.98,TRUE
+"Aigoual","SPOT printemps","10 m","sans coupe","10-20",20199,10.12,-10.1,TRUE
+"Aigoual","SPOT printemps","10 m","sans coupe","20+",1755,12.89,-12.89,TRUE
+"Aigoual","SPOT","1 ha","sans coupe","toutes",321,1.13,0.02,TRUE
+"Aigoual","SPOT","1 ha","sans coupe","0-5",18,0.75,0.73,TRUE
+"Aigoual","SPOT","1 ha","sans coupe","5-10",59,0.98,0.83,TRUE
+"Aigoual","SPOT","1 ha","sans coupe","10-20",240,1.13,-0.14,TRUE
+"Aigoual","SPOT","1 ha","sans coupe","20+",4,5.15,-5.15,TRUE
+"Aigoual","FORMSpoT","1 ha","sans coupe","toutes",321,1.02,-0.73,TRUE
+"Aigoual","FORMSpoT","1 ha","sans coupe","0-5",18,0.21,0,TRUE
+"Aigoual","FORMSpoT","1 ha","sans coupe","5-10",59,0.51,0.02,TRUE
+"Aigoual","FORMSpoT","1 ha","sans coupe","10-20",240,1.14,-0.9,TRUE
+"Aigoual","FORMSpoT","1 ha","sans coupe","20+",4,4.75,-4.75,TRUE
+"Aigoual","SPOT printemps","1 ha","sans coupe","toutes",321,8.31,-8.31,TRUE
+"Aigoual","SPOT printemps","1 ha","sans coupe","0-5",18,2.76,-2.76,TRUE
+"Aigoual","SPOT printemps","1 ha","sans coupe","5-10",59,4.9,-4.87,TRUE
+"Aigoual","SPOT printemps","1 ha","sans coupe","10-20",240,9.54,-9.54,TRUE
+"Aigoual","SPOT printemps","1 ha","sans coupe","20+",4,9.9,-9.9,TRUE
+"Ensemble","FORMSpoT","1 ha","sans coupe","0-5",230,0.88,0.11,TRUE
+"Ensemble","SPOT","1 ha","sans coupe","0-5",230,0.73,0.33,TRUE
+"Ensemble","FORMSpoT","1,5 m","sans coupe","0-5",2035960,3.84,3.35,TRUE
+"Ensemble","SPOT","1,5 m","sans coupe","0-5",2035960,3.76,3.45,TRUE
+"Ensemble","FORMSpoT","10 m","sans coupe","0-5",37415,1.78,1.08,TRUE
+"Ensemble","SPOT","10 m","sans coupe","0-5",37415,1.62,1.25,TRUE
+"Ensemble","FORMSpoT","1 ha","sans coupe","10-20",974,1.45,-0.69,TRUE
+"Ensemble","SPOT","1 ha","sans coupe","10-20",974,1.57,0.12,TRUE
+"Ensemble","FORMSpoT","1,5 m","sans coupe","10-20",3440901,2.69,-0.94,TRUE
+"Ensemble","SPOT","1,5 m","sans coupe","10-20",3440901,3.01,-0.12,TRUE
+"Ensemble","FORMSpoT","10 m","sans coupe","10-20",84200,2.08,-0.66,TRUE
+"Ensemble","SPOT","10 m","sans coupe","10-20",84200,2.43,0.13,TRUE
+"Ensemble","FORMSpoT","1 ha","sans coupe","20+",450,3.35,-3.25,TRUE
+"Ensemble","SPOT","1 ha","sans coupe","20+",450,2.98,-2.71,TRUE
+"Ensemble","FORMSpoT","1,5 m","sans coupe","20+",2354379,5.59,-5.39,TRUE
+"Ensemble","SPOT","1,5 m","sans coupe","20+",2354379,5.59,-5.01,TRUE
+"Ensemble","FORMSpoT","10 m","sans coupe","20+",49131,4.57,-4.37,TRUE
+"Ensemble","SPOT","10 m","sans coupe","20+",49131,4.7,-4.18,TRUE
+"Ensemble","FORMSpoT","1 ha","sans coupe","5-10",496,1.17,-0.11,TRUE
+"Ensemble","SPOT","1 ha","sans coupe","5-10",496,1.34,0.6,TRUE
+"Ensemble","FORMSpoT","1,5 m","sans coupe","5-10",1668864,3.02,1.19,TRUE
+"Ensemble","SPOT","1,5 m","sans coupe","5-10",1668864,3.33,1.98,TRUE
+"Ensemble","FORMSpoT","10 m","sans coupe","5-10",42833,2.01,0.6,TRUE
+"Ensemble","SPOT","10 m","sans coupe","5-10",42833,2.38,1.33,TRUE
+"Ensemble","FORMSpoT","1 ha","sans coupe","toutes",2150,1.61,-1.01,TRUE
+"Ensemble","SPOT","1 ha","sans coupe","toutes",2150,1.46,-0.29,TRUE
+"Ensemble","FORMSpoT","1,5 m","sans coupe","toutes",9500104,3.29,-1.01,TRUE
+"Ensemble","SPOT","1,5 m","sans coupe","toutes",9500104,3.29,-0.29,TRUE
+"Ensemble","FORMSpoT","10 m","sans coupe","toutes",213579,2.27,-1.01,TRUE
+"Ensemble","SPOT","10 m","sans coupe","toutes",213579,2.26,-0.29,TRUE
+"Ensemble","FORMSpoT","1 ha","tout","0-5",230,0.88,0.11,TRUE
+"Ensemble","SPOT","1 ha","tout","0-5",230,0.73,0.33,TRUE
+"Ensemble","FORMSpoT","1,5 m","tout","0-5",2035961,3.84,3.35,TRUE
+"Ensemble","SPOT","1,5 m","tout","0-5",2035961,3.76,3.45,TRUE
+"Ensemble","FORMSpoT","10 m","tout","0-5",37415,1.78,1.08,TRUE
+"Ensemble","SPOT","10 m","tout","0-5",37415,1.62,1.25,TRUE
+"Ensemble","FORMSpoT","1 ha","tout","10-20",974,1.45,-0.69,TRUE
+"Ensemble","SPOT","1 ha","tout","10-20",974,1.57,0.12,TRUE
+"Ensemble","FORMSpoT","1,5 m","tout","10-20",3440901,2.69,-0.94,TRUE
+"Ensemble","SPOT","1,5 m","tout","10-20",3440901,3.01,-0.12,TRUE
+"Ensemble","FORMSpoT","10 m","tout","10-20",84200,2.08,-0.66,TRUE
+"Ensemble","SPOT","10 m","tout","10-20",84200,2.43,0.13,TRUE
+"Ensemble","FORMSpoT","1 ha","tout","20+",450,3.35,-3.25,TRUE
+"Ensemble","SPOT","1 ha","tout","20+",450,2.98,-2.71,TRUE
+"Ensemble","FORMSpoT","1,5 m","tout","20+",2354379,5.59,-5.39,TRUE
+"Ensemble","SPOT","1,5 m","tout","20+",2354379,5.59,-5.01,TRUE
+"Ensemble","FORMSpoT","10 m","tout","20+",49131,4.57,-4.37,TRUE
+"Ensemble","SPOT","10 m","tout","20+",49131,4.7,-4.18,TRUE
+"Ensemble","FORMSpoT","1 ha","tout","5-10",496,1.17,-0.11,TRUE
+"Ensemble","SPOT","1 ha","tout","5-10",496,1.34,0.6,TRUE
+"Ensemble","FORMSpoT","1,5 m","tout","5-10",1668864,3.02,1.19,TRUE
+"Ensemble","SPOT","1,5 m","tout","5-10",1668864,3.33,1.98,TRUE
+"Ensemble","FORMSpoT","10 m","tout","5-10",42833,2.01,0.6,TRUE
+"Ensemble","SPOT","10 m","tout","5-10",42833,2.38,1.33,TRUE
+"Ensemble","FORMSpoT","1 ha","tout","toutes",2150,1.61,-1.01,TRUE
+"Ensemble","SPOT","1 ha","tout","toutes",2150,1.46,-0.29,TRUE
+"Ensemble","FORMSpoT","1,5 m","tout","toutes",9500105,3.29,-1.01,TRUE
+"Ensemble","SPOT","1,5 m","tout","toutes",9500105,3.29,-0.29,TRUE
+"Ensemble","FORMSpoT","10 m","tout","toutes",213579,2.27,-1.01,TRUE
+"Ensemble","SPOT","10 m","tout","toutes",213579,2.26,-0.29,TRUE
+"Fordead","SPOT","1,5 m","tout","toutes",1761490,3.11,-0.11,FALSE
+"Fordead","SPOT","1,5 m","tout","0-5",438145,2.07,1.74,FALSE
+"Fordead","SPOT","1,5 m","tout","5-10",36411,8.66,7.62,FALSE
+"Fordead","SPOT","1,5 m","tout","10-20",284808,4.17,3.12,FALSE
+"Fordead","SPOT","1,5 m","tout","20+",1002126,3.07,-2.11,FALSE
+"Fordead","FORMSpoT","1,5 m","tout","toutes",1761490,3.09,-0.91,FALSE
+"Fordead","FORMSpoT","1,5 m","tout","0-5",438145,2.29,2.07,FALSE
+"Fordead","FORMSpoT","1,5 m","tout","5-10",36411,6.95,5.37,FALSE
+"Fordead","FORMSpoT","1,5 m","tout","10-20",284808,2.95,1.23,FALSE
+"Fordead","FORMSpoT","1,5 m","tout","20+",1002126,3.34,-3.05,FALSE
+"Fordead","SPOT","10 m","tout","toutes",39591,2.09,-0.11,FALSE
+"Fordead","SPOT","10 m","tout","0-5",8941,0.74,0.55,FALSE
+"Fordead","SPOT","10 m","tout","5-10",823,4.34,2.7,FALSE
+"Fordead","SPOT","10 m","tout","10-20",7256,3.22,2.33,FALSE
+"Fordead","SPOT","10 m","tout","20+",22571,2.18,-1.25,FALSE
+"Fordead","FORMSpoT","10 m","tout","toutes",39591,2.15,-0.91,FALSE
+"Fordead","FORMSpoT","10 m","tout","0-5",8941,1.26,1.08,FALSE
+"Fordead","FORMSpoT","10 m","tout","5-10",823,3.39,1.24,FALSE
+"Fordead","FORMSpoT","10 m","tout","10-20",7256,2.14,0.51,FALSE
+"Fordead","FORMSpoT","10 m","tout","20+",22571,2.46,-2.23,FALSE
+"Fordead","SPOT","1 ha","tout","toutes",400,1.19,-0.12,FALSE
+"Fordead","SPOT","1 ha","tout","0-5",78,0.47,0.42,FALSE
+"Fordead","SPOT","1 ha","tout","5-10",9,0.86,-0.72,FALSE
+"Fordead","SPOT","1 ha","tout","10-20",71,1.36,0.54,FALSE
+"Fordead","SPOT","1 ha","tout","20+",242,1.39,-0.46,FALSE
+"Fordead","FORMSpoT","1 ha","tout","toutes",400,1.53,-0.91,FALSE
+"Fordead","FORMSpoT","1 ha","tout","0-5",78,1.04,1.02,FALSE
+"Fordead","FORMSpoT","1 ha","tout","5-10",9,0.94,-0.89,FALSE
+"Fordead","FORMSpoT","1 ha","tout","10-20",71,1.29,-0.72,FALSE
+"Fordead","FORMSpoT","1 ha","tout","20+",242,1.78,-1.59,FALSE
+"Fordead","SPOT","1,5 m","sans coupe","toutes",1761490,3.11,-0.11,FALSE
+"Fordead","SPOT","1,5 m","sans coupe","0-5",438145,2.07,1.74,FALSE
+"Fordead","SPOT","1,5 m","sans coupe","5-10",36411,8.66,7.62,FALSE
+"Fordead","SPOT","1,5 m","sans coupe","10-20",284808,4.17,3.12,FALSE
+"Fordead","SPOT","1,5 m","sans coupe","20+",1002126,3.07,-2.11,FALSE
+"Fordead","FORMSpoT","1,5 m","sans coupe","toutes",1761490,3.09,-0.91,FALSE
+"Fordead","FORMSpoT","1,5 m","sans coupe","0-5",438145,2.29,2.07,FALSE
+"Fordead","FORMSpoT","1,5 m","sans coupe","5-10",36411,6.95,5.37,FALSE
+"Fordead","FORMSpoT","1,5 m","sans coupe","10-20",284808,2.95,1.23,FALSE
+"Fordead","FORMSpoT","1,5 m","sans coupe","20+",1002126,3.34,-3.05,FALSE
+"Fordead","SPOT","10 m","sans coupe","toutes",39591,2.09,-0.11,FALSE
+"Fordead","SPOT","10 m","sans coupe","0-5",8941,0.74,0.55,FALSE
+"Fordead","SPOT","10 m","sans coupe","5-10",823,4.34,2.7,FALSE
+"Fordead","SPOT","10 m","sans coupe","10-20",7256,3.22,2.33,FALSE
+"Fordead","SPOT","10 m","sans coupe","20+",22571,2.18,-1.25,FALSE
+"Fordead","FORMSpoT","10 m","sans coupe","toutes",39591,2.15,-0.91,FALSE
+"Fordead","FORMSpoT","10 m","sans coupe","0-5",8941,1.26,1.08,FALSE
+"Fordead","FORMSpoT","10 m","sans coupe","5-10",823,3.39,1.24,FALSE
+"Fordead","FORMSpoT","10 m","sans coupe","10-20",7256,2.14,0.51,FALSE
+"Fordead","FORMSpoT","10 m","sans coupe","20+",22571,2.46,-2.23,FALSE
+"Fordead","SPOT","1 ha","sans coupe","toutes",400,1.19,-0.12,FALSE
+"Fordead","SPOT","1 ha","sans coupe","0-5",78,0.47,0.42,FALSE
+"Fordead","SPOT","1 ha","sans coupe","5-10",9,0.86,-0.72,FALSE
+"Fordead","SPOT","1 ha","sans coupe","10-20",71,1.36,0.54,FALSE
+"Fordead","SPOT","1 ha","sans coupe","20+",242,1.39,-0.46,FALSE
+"Fordead","FORMSpoT","1 ha","sans coupe","toutes",400,1.53,-0.91,FALSE
+"Fordead","FORMSpoT","1 ha","sans coupe","0-5",78,1.04,1.02,FALSE
+"Fordead","FORMSpoT","1 ha","sans coupe","5-10",9,0.94,-0.89,FALSE
+"Fordead","FORMSpoT","1 ha","sans coupe","10-20",71,1.29,-0.72,FALSE
+"Fordead","FORMSpoT","1 ha","sans coupe","20+",242,1.78,-1.59,FALSE

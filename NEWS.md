@@ -1,5 +1,11 @@
 # opencanopy (développement)
 
+### Contrôle des hauteurs
+
+* Sur six forêts face au LiDAR HD, la hauteur tirée de SPOT s'écarte de 2,26 m en
+  moyenne à 10 m (FORMSpoT : 2,27 m) et sous-estime les arbres de plus de 20 m
+  (−4,2 m). Rapport : `docs/etudes/363-controle-des-hauteurs.md`.
+
 ### Licence
 
 * **opencanopy passe de MIT à GPL (>= 3)**, comme le reste de la plateforme. Les
