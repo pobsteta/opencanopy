@@ -11,7 +11,7 @@ Description: Interface R pour le dataset Open-Canopy de AI4Forest. Open-Canopy
     (AI4Forest/Open-Canopy), de rééchantillonner les ortho IGN, d'exécuter les
     modèles pré-entraînés (UNet/SMP, PVTv2/timm) pour l'estimation de hauteur
     de canopée, et de produire des cartes CHM géoréférencées.
-License: file LICENSE
+License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
