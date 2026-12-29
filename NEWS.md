@@ -1,5 +1,11 @@
 # opencanopy (développement)
 
+### Versions
+
+* Les prochaines versions sont calendaires, `AAAA.M.N`, et ne partent que d'une PR
+  qui le décide (règle dans `CLAUDE.md`). Jusqu'à la 1.1.0, numéros classiques ;
+  chaque ancien tag porte le même numéro que son `DESCRIPTION`.
+
 ### Contrôle AlphaEarth
 
 * La hauteur moyenne par hectare tirée d'AlphaEarth, pour une forêt sans LiDAR à
