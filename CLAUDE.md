@@ -171,6 +171,27 @@ confirms they have already bitten:
   (`fc6427d`), and (c) downsampling before RStudio preview (`d4634b1`) —
   keep these fixes in mind when touching the download / display code.
 
+## Versions et publication
+
+- Numéro **`AAAA.M.N`** : mois sans zéro, N repart à 1 chaque mois
+  (dernier tag du mois + 1). Le tag est `vAAAA.M.N`.
+- **Seule source de vérité : `Version:` dans `DESCRIPTION`.** La version
+  du commit tagué est celle du tag.
+- Entre deux versions : **`AAAA.M.N.9000`**, N étant la dernière version
+  publiée, jamais `.9001`. `1.1.0.9000` reste jusqu’à la première
+  version calendaire.
+- **Une fusion ne publie rien** tant que la version porte 9000, et on ne
+  pose ni tag ni release à la main.
+- **Publier** : fusionner une PR qui pose la version stable dans
+  `DESCRIPTION` et l’entrée `# opencanopy AAAA.M.N` en tête de
+  `NEWS.md`. Après les CI vertes, `release.yml` pose le tag et la
+  release, une seule fois. Revenir ensuite à `AAAA.M.N.9000` (entrée
+  `# opencanopy (développement)`).
+- La CI échoue si la forme est mauvaise ou si une version stable diffère
+  de l’entrée en tête de `NEWS.md` :
+  `sh .github/scripts/version.sh verifier` (tests :
+  `sh .github/scripts/test-version.sh`).
+
 ## Méthode
 
 Ce dépôt suit la méthode de l’Impératrice (plugin `imperatrice`),
