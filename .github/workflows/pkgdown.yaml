@@ -13,7 +13,8 @@ jobs:
   pkgdown:
     runs-on: ubuntu-latest
     concurrency:
-      group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
+      # Par commit : le run d'un commit de main n'est jamais annulé (release.yml l'attend).
+      group: pkgdown-${{ github.event_name }}-${{ github.event_name != 'pull_request' && github.sha || github.run_id }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     permissions:

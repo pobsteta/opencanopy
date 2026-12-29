@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/pobsteta/opencanopy/actions/workflows/r.yml/badge.svg)](https://github.com/pobsteta/opencanopy/actions/workflows/r.yml)
-[![Version](https://img.shields.io/badge/version-1.0.3-blue.svg?logo=github)](https://github.com/pobsteta/opencanopy)
+[![Version](https://img.shields.io/github/r-package/v/pobsteta/opencanopy?label=version&logo=github)](https://github.com/pobsteta/opencanopy)
 [![pkgdown](https://github.com/pobsteta/opencanopy/actions/workflows/pkgdown.yaml/badge.svg)](https://pobsteta.github.io/opencanopy/)
 [![codecov](https://codecov.io/gh/pobsteta/opencanopy/graph/badge.svg)](https://codecov.io/gh/pobsteta/opencanopy)
 [![Licence: GPL (>= 3)](https://img.shields.io/badge/Licence-GPL%20%28%3E%3D%203%29-blue.svg)](LICENSE.md)
